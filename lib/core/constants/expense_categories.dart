@@ -1,0 +1,15 @@
+const expenseCategories = <String>[
+  'Food',
+  'Housing',
+  'Transport',
+  'Utilities',
+  'Bills',
+  'Shopping',
+  'Dining',
+  'Health',
+  'Healthcare',
+  'Entertainment',
+  'Education',
+  'Travel',
+  'Other',
+];
