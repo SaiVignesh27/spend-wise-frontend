@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/network/api_client.dart';
 
 class AuthState {
@@ -50,8 +52,9 @@ class AuthController extends StateNotifier<AuthState> {
     try {
       final token = await _api.readAccessToken();
       if (token != null) user = await _api.currentUser();
-    } on DioException {
-      await _api.clearTokens();
+    } on DioException catch (error) {
+      // Only a server-side 401 (after the interceptor's refresh attempt) ends the session. Offline, timeouts and 5xx keep the stored tokens.
+      if (error.response?.statusCode == 401) await _api.clearTokens();
     }
     final elapsed = DateTime.now().difference(_startupStartedAt);
     if (elapsed < _minimumSplashDuration) {
@@ -116,5 +119,23 @@ class AuthController extends StateNotifier<AuthState> {
       },
     );
     state = state.copyWith(user: user);
+  }
+}
+
+/// Signs out, warns if the server could not revoke the session, then returns to /login.
+Future<void> signOutAndGoToLogin(BuildContext context, WidgetRef ref) async {
+  try {
+    await ref.read(authProvider.notifier).signOut();
+  } on DioException {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'Signed out locally, but the server could not revoke this session.'),
+        ),
+      );
+    }
+  } finally {
+    if (context.mounted) context.go('/login');
   }
 }

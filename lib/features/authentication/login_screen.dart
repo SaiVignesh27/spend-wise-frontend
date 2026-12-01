@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/widgets/sw_ui.dart';
 import 'auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -54,664 +53,427 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     return Scaffold(
-      body: _AuthBackground(
-        child: SafeArea(
-          bottom: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth >= 900) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight - 56),
-                    child: Center(
+      backgroundColor: AppColors.canvas,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= 900) {
+            return Row(
+              children: [
+                const Expanded(child: _Hero(wide: true)),
+                SizedBox(
+                  width: 500,
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(40),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1160),
-                        child: Row(
-                          children: [
-                            const Expanded(
-                              child: SwFadeIn(index: 0, child: _BrandPanel()),
-                            ),
-                            const SizedBox(width: 28),
-                            SizedBox(
-                              width: 440,
-                              child: SwFadeIn(index: 1, child: _loginCard(auth)),
-                            ),
-                          ],
-                        ),
+                        constraints: const BoxConstraints(maxWidth: 400),
+                        child: _buildCard(auth),
                       ),
                     ),
                   ),
-                );
-              }
-              return SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 32),
-                child: Column(
-                  children: [
-                    const SwFadeIn(index: 0, child: _CompactHeader()),
-                    // Pulls the card up over the gradient header.
-                    Transform.translate(
-                      offset: const Offset(0, -40),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 520),
-                            child: SwFadeIn(index: 1, child: _loginCard(auth)),
+                ),
+              ],
+            );
+          }
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                const _Hero(wide: false),
+                // Pull the card up over the hero so the two read as one surface.
+                Transform.translate(
+                  offset: const Offset(0, -36),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: _buildCard(auth),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCard(AuthState auth) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.ink.withValues(alpha: 0.08),
+            blurRadius: 32,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Welcome back',
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Sign in to see where your money went and what is left.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                height: 1.45,
+                fontSize: 15,
+              ),
+            ),
+            const SizedBox(height: 26),
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.username, AutofillHints.email],
+              decoration: _fieldDecoration(
+                label: 'Email address',
+                hint: 'you@example.com',
+                icon: Icons.alternate_email_rounded,
+              ),
+              validator: (value) {
+                final email = value?.trim() ?? '';
+                return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
+                    ? null
+                    : 'Enter a valid email address';
+              },
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _password,
+              obscureText: _obscurePassword,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.password],
+              decoration: _fieldDecoration(
+                label: 'Password',
+                icon: Icons.lock_outline_rounded,
+                suffix: IconButton(
+                  tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ),
+              validator: (value) =>
+                  value == null || value.isEmpty ? 'Enter your password' : null,
+              onFieldSubmitted: (_) => _submit(),
+            ),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child: _errorMessage == null
+                  ? const SizedBox.shrink(key: ValueKey('no-error'))
+                  : _ErrorBanner(
+                      key: const ValueKey('error'),
+                      message: _errorMessage!,
+                    ),
+            ),
+            const SizedBox(height: 22),
+            _GradientButton(
+              busy: auth.isSigningIn,
+              onPressed: auth.isSigningIn ? null : _submit,
+              child: auth.isSigningIn
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Sign in',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
                           ),
                         ),
-                      ),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_forward_rounded, size: 19),
+                      ],
                     ),
-                  ],
+            ),
+            const SizedBox(height: 14),
+            Center(
+              child: TextButton(
+                // Push (not go) so the sign-up screen's back arrow returns here.
+                onPressed: () => context.push('/signup'),
+                child: const Text(
+                  'New here? Create an account',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              );
-            },
-          ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.lock_rounded, size: 14, color: AppColors.textMuted),
+                SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Your finances stay private to your account',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _loginCard(AuthState auth) => Container(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.12),
-              blurRadius: 40,
-              offset: const Offset(0, 16),
-            ),
-          ],
-        ),
-        child: Form(
-          key: _formKey,
+  InputDecoration _fieldDecoration({
+    required String label,
+    String? hint,
+    required IconData icon,
+    Widget? suffix,
+  }) {
+    const radius = BorderRadius.all(Radius.circular(16));
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: Icon(icon, color: AppColors.textMuted),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: AppColors.canvas,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: const OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: AppColors.border.withValues(alpha: 0.9)),
+      ),
+      focusedBorder: const OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: AppColors.primary, width: 1.6),
+      ),
+      errorBorder: const OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: AppColors.danger),
+      ),
+      focusedErrorBorder: const OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: AppColors.danger, width: 1.6),
+      ),
+    );
+  }
+}
+
+/// Brand panel: full-width banner on phones, left column on wide screens.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.wide});
+
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(24, wide ? 48 : 24, 24, wide ? 48 : 64),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment:
+                wide ? MainAxisAlignment.center : MainAxisAlignment.start,
+            mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
             children: [
-              const Row(
-                children: [
-                  _BrandMark(size: 36),
-                  SizedBox(width: 10),
-                  Text(
-                    'SPENDWISE ACCOUNT',
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.75,
-                    ),
-                  ),
-                ],
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(wide ? 22 : 18),
+                ),
+                child: Image.asset(
+                  'SpendWise Symbol Logo.png',
+                  width: wide ? 76 : 56,
+                  height: wide ? 76 : 56,
+                  semanticLabel: 'SpendWise logo',
+                ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: wide ? 26 : 16),
               Text(
-                'Welcome back',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: AppColors.ink,
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'A clearer view of your finances is one secure sign-in away.',
-                style: TextStyle(color: AppColors.textSecondary, height: 1.45),
-              ),
-              const SizedBox(height: 24),
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.username, AutofillHints.email],
-                decoration: const InputDecoration(
-                  labelText: 'Email address',
-                  hintText: 'you@example.com',
-                  prefixIcon: Icon(Icons.alternate_email_rounded),
-                ),
-                validator: (value) {
-                  final email = value?.trim() ?? '';
-                  return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
-                      ? null
-                      : 'Enter a valid email address';
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _password,
-                obscureText: _obscurePassword,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.password],
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: const Icon(Icons.key_rounded),
-                  suffixIcon: IconButton(
-                    tooltip: _obscurePassword ? 'Show password' : 'Hide password',
-                    onPressed: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_rounded
-                          : Icons.visibility_off_rounded,
-                    ),
-                  ),
-                ),
-                validator: (value) =>
-                    value == null || value.isEmpty ? 'Enter your password' : null,
-                onFieldSubmitted: (_) => _submit(),
-              ),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: _errorMessage == null
-                    ? const SizedBox.shrink(key: ValueKey('no-error'))
-                    : _ErrorBanner(key: const ValueKey('error'), message: _errorMessage!),
-              ),
-              const SizedBox(height: 24),
-              _GradientButton(
-                busy: auth.isSigningIn,
-                onPressed: auth.isSigningIn ? null : _submit,
-                child: auth.isSigningIn
-                    ? const SizedBox(
-                        width: 21,
-                        height: 21,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Sign in',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          SizedBox(width: 8),
-                          Icon(Icons.arrow_forward_rounded, size: 19),
-                        ],
-                      ),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: TextButton(
-                  // Push (not go) so the sign-up screen's back arrow returns here.
-                  onPressed: () => context.push('/signup'),
-                  child: const Text('New here? Create an account'),
+                'SpendWise',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: wide ? 44 : 32,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
                 ),
               ),
-              const SizedBox(height: 8),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.verified_user_rounded, size: 15, color: AppColors.success),
-                  SizedBox(width: 7),
-                  Flexible(
-                    child: Text(
-                      'Your account is protected with secure sign-in',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 4),
+              Text(
+                'Your money, clearly.',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  fontSize: wide ? 18 : 16,
+                ),
               ),
+              if (wide) ...[
+                const SizedBox(height: 40),
+                const _Feature(
+                  icon: Icons.receipt_long_rounded,
+                  text: 'Log every expense in seconds',
+                ),
+                const SizedBox(height: 16),
+                const _Feature(
+                  icon: Icons.donut_large_rounded,
+                  text: 'See exactly where your money goes',
+                ),
+                const SizedBox(height: 16),
+                const _Feature(
+                  icon: Icons.savings_rounded,
+                  text: 'Stay inside your monthly budget',
+                ),
+              ],
             ],
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
-/// Inline server or network error, announced to screen readers when it appears.
+class _Feature extends StatelessWidget {
+  const _Feature({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: Colors.white, size: 20),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            text,
+            style: const TextStyle(color: Colors.white, fontSize: 15),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _ErrorBanner extends StatelessWidget {
   const _ErrorBanner({super.key, required this.message});
 
   final String message;
 
   @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 16),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.dangerSoft,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.danger.withValues(alpha: 0.18)),
-        ),
-        child: Semantics(
-          liveRegion: true,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.error_outline_rounded, size: 19, color: AppColors.danger),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  message,
-                  style: const TextStyle(color: AppColors.danger, fontSize: 13, height: 1.4),
-                ),
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.dangerSoft,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.error_outline_rounded,
+              color: AppColors.danger, size: 19),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: AppColors.danger,
+                fontWeight: FontWeight.w600,
+                height: 1.35,
               ),
-            ],
-          ),
-        ),
-      );
-}
-
-/// Soft brand gradient with two blurred glows behind the content.
-class _AuthBackground extends StatelessWidget {
-  const _AuthBackground({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.canvas, AppColors.primarySoft, AppColors.successSoft],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Stack(
-          children: [
-            const Positioned(
-              top: -120,
-              right: -100,
-              child: _Glow(size: 320, color: AppColors.primaryLight, opacity: 0.22),
-            ),
-            const Positioned(
-              bottom: -160,
-              left: -110,
-              child: _Glow(size: 360, color: AppColors.success, opacity: 0.18),
-            ),
-            child,
-          ],
-        ),
-      );
-}
-
-/// Full-width gradient header with the logo, used on phones.
-class _CompactHeader extends StatelessWidget {
-  const _CompactHeader();
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(20, 28, 20, 76),
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.ink, AppColors.primary, AppColors.success],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
             ),
           ),
-          child: Stack(
-            children: [
-              const Positioned(
-                top: -90,
-                right: -70,
-                child: _Glow(size: 240, color: Colors.white, opacity: 0.14),
-              ),
-              Row(
-                children: [
-                  const _BrandMark(size: 52, onDark: true),
-                  const SizedBox(width: 14),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'SpendWise',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w900,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'A clearer view of your money',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-}
-
-/// Wide-screen brand panel shown beside the sign-in card.
-class _BrandPanel extends StatelessWidget {
-  const _BrandPanel();
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(32),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 650),
-          padding: const EdgeInsets.all(42),
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.ink, AppColors.primary, AppColors.success],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Stack(
-            children: [
-              const Positioned(
-                top: -90,
-                right: -80,
-                child: _Glow(size: 300, color: Colors.white, opacity: 0.14),
-              ),
-              const Positioned(
-                bottom: -130,
-                left: -90,
-                child: _Glow(size: 320, color: AppColors.primaryLight, opacity: 0.3),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      _BrandMark(size: 48, onDark: true),
-                      SizedBox(width: 13),
-                      Text(
-                        'SpendWise',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 52),
-                  Text(
-                    'Your money,\nin clearer focus.',
-                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          height: 1.05,
-                        ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Make thoughtful decisions with a calm, complete view of your spending.',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 16,
-                      height: 1.55,
-                    ),
-                  ),
-                  const SizedBox(height: 34),
-                  const _FinancePreview(),
-                  const SizedBox(height: 30),
-                  const Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      _FeaturePill(icon: Icons.receipt_long_rounded, label: 'Track expenses'),
-                      _FeaturePill(icon: Icons.savings_rounded, label: 'Plan budgets'),
-                      _FeaturePill(icon: Icons.insights_rounded, label: 'See trends'),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-}
-
-class _FinancePreview extends StatelessWidget {
-  const _FinancePreview();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.13),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'MONTHLY OVERVIEW',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.75),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
-                ),
-                Icon(Icons.more_horiz_rounded, color: Colors.white.withValues(alpha: 0.7)),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'A little more clarity, every day.',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 22),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Spending patterns',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.75)),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'See where your money goes',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 112,
-                  height: 48,
-                  // The line draws itself in once, then stays still.
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 600),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, progress, _) => CustomPaint(
-                      painter: _SparklinePainter(progress),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-}
-
-class _SparklinePainter extends CustomPainter {
-  const _SparklinePainter(this.progress);
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final points = [
-      Offset(0, size.height * 0.74),
-      Offset(size.width * 0.2, size.height * 0.48),
-      Offset(size.width * 0.38, size.height * 0.62),
-      Offset(size.width * 0.58, size.height * 0.25),
-      Offset(size.width * 0.77, size.height * 0.42),
-      Offset(size.width, size.height * 0.13),
-    ];
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (final point in points.skip(1)) {
-      path.lineTo(point.dx, point.dy);
-    }
-    final metric = path.computeMetrics().first;
-    canvas.drawPath(
-      metric.extractPath(0, metric.length * progress),
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
+        ],
+      ),
     );
-    if (progress >= 1) {
-      canvas.drawCircle(points.last, 4, Paint()..color = Colors.white);
-    }
   }
-
-  @override
-  bool shouldRepaint(covariant _SparklinePainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }
 
-/// Primary call to action: brand gradient, pressed tint, dimmed while busy.
 class _GradientButton extends StatelessWidget {
   const _GradientButton({
-    required this.busy,
-    required this.onPressed,
     required this.child,
+    required this.onPressed,
+    required this.busy,
   });
 
-  final bool busy;
-  final VoidCallback? onPressed;
   final Widget child;
+  final VoidCallback? onPressed;
+  final bool busy;
 
   @override
-  Widget build(BuildContext context) => AnimatedOpacity(
-        duration: const Duration(milliseconds: 200),
-        opacity: busy ? 0.75 : 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.primary, AppColors.primaryLight],
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              if (onPressed != null)
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.32),
-                  blurRadius: 22,
-                  offset: const Offset(0, 10),
-                ),
-            ],
-          ),
-          child: FilledButton(
-            onPressed: onPressed,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(56),
-              backgroundColor: Colors.transparent,
-              disabledBackgroundColor: Colors.transparent,
-              foregroundColor: Colors.white,
-              disabledForegroundColor: Colors.white,
-              overlayColor: Colors.white.withValues(alpha: 0.14),
-              shadowColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            child: child,
-          ),
-        ),
-      );
-}
-
-/// Logo tile. On dark surfaces it is translucent; on light cards it is tinted.
-class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.size, this.onDark = false});
-
-  final double size;
-  final bool onDark;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        padding: EdgeInsets.all(size * 0.14),
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: enabled || busy ? 1 : 0.6,
+      child: Container(
+        height: 56,
         decoration: BoxDecoration(
-          color: onDark ? Colors.white.withValues(alpha: 0.16) : AppColors.primarySoft,
-          borderRadius: BorderRadius.circular(size * 0.3),
-          border: Border.all(
-            color: onDark ? Colors.white.withValues(alpha: 0.22) : AppColors.surface,
-          ),
-        ),
-        child: Image.asset(
-          'SpendWise Symbol Logo.png',
-          fit: BoxFit.contain,
-          semanticLabel: 'SpendWise symbol',
-        ),
-      );
-}
-
-/// Soft radial glow; decorative only, so it ignores pointers.
-class _Glow extends StatelessWidget {
-  const _Glow({required this.size, required this.color, required this.opacity});
-
-  final double size;
-  final Color color;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withValues(alpha: opacity),
-          ),
-          child: SizedBox.square(dimension: size),
-        ),
-      );
-}
-
-class _FeaturePill extends StatelessWidget {
-  const _FeaturePill({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 16, color: Colors.white),
-            const SizedBox(width: 7),
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
+          gradient: AppColors.brandGradient,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.28),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
-      );
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onPressed,
+            child: Center(
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(color: Colors.white),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

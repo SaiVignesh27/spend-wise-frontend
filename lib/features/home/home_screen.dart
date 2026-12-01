@@ -1,10 +1,10 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/network/app_providers.dart';
+import '../../core/utils/clock.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/preserving_tab_stack.dart';
 import '../../core/widgets/sw_ui.dart';
@@ -41,16 +41,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).user ?? const <String, dynamic>{};
     final isAdmin = user['role'] == 'ADMIN';
-    final budgetNotifications =
-        isAdmin ? null : ref.watch(budgetAlertsProvider);
-    final unreadNotifications = budgetNotifications?.maybeWhen(
-          data: (items) => items
-              .whereType<Map>()
-              .where((item) => item['readAt'] == null)
-              .length,
-          orElse: () => 0,
-        ) ??
-        0;
+    final unreadNotifications =
+        isAdmin ? 0 : ref.watch(unreadNotificationCountProvider);
     final pages = isAdmin
         ? [
             AdminOverview(
@@ -125,7 +117,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_greeting(),
+                    Text(_greeting(ref.read(clockProvider)()),
                         style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 12,
@@ -419,25 +411,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _signOut() async {
     Navigator.of(context).pop();
-    try {
-      await ref.read(authProvider.notifier).signOut();
-    } on DioException {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'Signed out locally, but the server could not revoke this session.'),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) context.go('/login');
-    }
+    await signOutAndGoToLogin(context, ref);
   }
 }
 
-String _greeting() {
-  final hour = DateTime.now().hour;
+String _greeting(DateTime now) {
+  final hour = now.hour;
   if (hour < 12) return 'Good morning';
   if (hour < 17) return 'Good afternoon';
   return 'Good evening';

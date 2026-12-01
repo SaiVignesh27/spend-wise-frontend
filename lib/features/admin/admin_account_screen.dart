@@ -41,10 +41,10 @@ class AdminAccountScreen extends ConsumerWidget {
           final account = data['user'] is Map
               ? Map<String, dynamic>.from(data['user'] as Map)
               : user;
-          final spend = _number(data['monthSpend']);
-          final budget = _number(data['monthlyBudget']);
-          final budgets = _maps(data['budgets']);
-          final expenses = _maps(data['recentExpenses']).take(20).toList();
+          final spend = parseNumber(data['monthSpend']);
+          final budget = parseNumber(data['monthlyBudget']);
+          final budgets = parseMaps(data['budgets']);
+          final expenses = parseMaps(data['recentExpenses']).take(20).toList();
           return RefreshIndicator(
             onRefresh: () async {
               ref.invalidate(provider);
@@ -317,7 +317,7 @@ class _BudgetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percentage = _number(budget['percentage']);
+    final percentage = parseNumber(budget['percentage']);
     final ratio = percentage / 100;
     final color = _budgetColor(ratio);
     final category = budget['category'] == null ? 'Overall' : '${budget['category']}';
@@ -412,14 +412,3 @@ Color _budgetColor(double ratio) {
   if (ratio >= 0.8) return AppColors.warning;
   return AppColors.success;
 }
-
-List<Map<String, dynamic>> _maps(dynamic value) {
-  if (value is! List) return [];
-  return value
-      .whereType<Map>()
-      .map((item) => Map<String, dynamic>.from(item))
-      .toList();
-}
-
-double _number(dynamic value) =>
-    value is num ? value.toDouble() : double.tryParse('$value') ?? 0;

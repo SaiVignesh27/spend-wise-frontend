@@ -2,29 +2,43 @@
 
 Flutter 3.22+ / Dart 3.4+ client using Riverpod, GoRouter, Dio, secure token storage, fl_chart, and INR formatting.
 
-## Run on an Android phone
+## Run on an Android phone with USB
 
-Install Flutter and the Android SDK, enable Wireless debugging on the phone, and pair/connect it to the PC with Android Debug Bridge (`adb`). Keep both devices on the same Wi-Fi network. Start the backend first and make sure Windows Firewall allows inbound connections to port `8080` on the private network.
+1. On the phone, open **Settings → About phone** and tap **Build number** seven times to enable Developer options.
+2. Open **Settings → Developer options** and turn on **USB debugging**.
+3. Connect the phone to the PC with a data cable and tap **Allow** on the "Allow USB debugging?" prompt.
+4. Start the API first (see [backend/README.md](../backend/README.md)).
 
-From this directory, install dependencies and confirm Flutter sees the paired phone:
+From this directory, install dependencies and confirm the phone is listed:
 
 ```powershell
 flutter pub get
 flutter devices
 ```
 
-Run the app using the phone's device ID and the PC's Wi-Fi IPv4 address (find it with `ipconfig`):
+Run the app on the phone, using its device ID if more than one device is connected:
 
 ```powershell
-flutter run -d <device-id> --dart-define=API_BASE_URL=http://<pc-wifi-ip>:8081/api/v1
+flutter run -d <device-id> --dart-define=API_BASE_URL=http://<pc-lan-ip>:8081/api/v1
 ```
 
-Do not use `localhost` as the API host on a physical phone; that address points back to the phone. The Android cleartext HTTP setting is enabled for debug builds only.
+Find the PC's LAN IPv4 address with `ipconfig`. Do not use `localhost` as the API host on a physical phone; it points back to the phone itself. The Android cleartext HTTP setting is enabled for debug builds only.
 
-## Navigation and roles
+### Wireless debugging
 
-Regular users can manage their own expenses, budgets, salary records, and insights. Expenses and insights share one Activity destination with an in-page switch. Administrators can use the navigation drawer or bottom navigation to view the platform overview and create accounts. The responsive admin overview highlights recent account activity, monthly growth, budget health, spending/category trends, top spending accounts, and recent activity; its shortcuts open user and Activity views. Selecting an account in the overview or directory opens that user's expenses. Admin Activity requires a selected account and scopes both expenses and insights to it. Administrators can add, edit, or delete expenses only for another selected account. Admin profile contains account details and sign-out, but no personal salary form. System back returns through the previously selected sections; at the home section it asks before exiting.
+The same commands work over Wi-Fi. Pair and connect the phone with `adb` (Wireless debugging in Developer options), keep the phone and PC on the same network, and allow inbound connections to the API port through Windows Firewall on the private network.
 
-The app supports email sign-in, token refresh, expense and budget management, salary history, spending charts, and an administrator dashboard/user directory. Users can create an account from the sign-up screen; administrators can also provision regular accounts from the protected user directory. UPI expenses capture the app used for payment, and budgets use the same category options as expenses.
+## Run in the browser
 
-For the complete user, administrator, API, security, and data functionality reference, see the project-level [APP_FUNCTIONALITY.md](../APP_FUNCTIONALITY.md).
+```powershell
+flutter run -d chrome --web-port 5173
+```
+
+## What's in the app
+
+- **Home:** this month's income, spending, balance, budget, and recent expenses.
+- **Activity:** add, search, filter, edit, and delete expenses, with a switch to spending insights.
+- **Budgets:** monthly overall and per-category budgets with threshold alerts.
+- **Profile:** your details, salary record, password change, and sign-out.
+
+For the complete feature reference, see [APP_FUNCTIONALITY.md](../APP_FUNCTIONALITY.md).

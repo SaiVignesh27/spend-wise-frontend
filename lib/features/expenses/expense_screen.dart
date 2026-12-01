@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/expense_categories.dart';
 import '../../core/network/api_client.dart';
@@ -93,6 +96,8 @@ class ExpenseScreen extends ConsumerWidget {
         ? ref.watch(adminUserExpensesProvider(userId))
         : ref.watch(expensesProvider);
     return expenses.when(
+      // Keep the current list (and the date filter) visible while a new date range loads.
+      skipLoadingOnReload: true,
       loading: () => ListView(
         padding: const EdgeInsets.all(20),
         children: const [SwSkeletonList()],
@@ -172,6 +177,8 @@ class ExpenseScreen extends ConsumerWidget {
                 ],
                 SwSectionHeader(
                     title: adminMode ? 'Recent expenses' : 'Expenses'),
+                const SizedBox(height: 12),
+                _DateRangeFilter(adminMode: adminMode),
               ],
             ),
           ),
@@ -202,7 +209,90 @@ Future<void> _openExpenseForm(
       ),
     );
 
-class _ExpenseList extends StatefulWidget {
+/// Date filter: quick presets plus a custom calendar range. Changing it refetches from the server.
+class _DateRangeFilter extends ConsumerWidget {
+  const _DateRangeFilter({required this.adminMode});
+
+  final bool adminMode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider =
+        adminMode ? adminExpenseDateRangeProvider : expenseDateRangeProvider;
+    final range = ref.watch(provider);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final presets = <(String, ExpenseDateRange?)>[
+      ('All dates', null),
+      ('Last 7 days', ExpenseDateRange(today.subtract(const Duration(days: 6)), today)),
+      ('This month', ExpenseDateRange(DateTime(today.year, today.month), today)),
+      ('Last 30 days', ExpenseDateRange(today.subtract(const Duration(days: 29)), today)),
+    ];
+    final isPreset = presets.any((preset) => preset.$2 == range);
+    final isCustom = range != null && !isPreset;
+    final customLabel = isCustom
+        ? '${DateFormat('d MMM yy').format(range.first)} – ${DateFormat('d MMM yy').format(range.last)}'
+        : 'Pick dates';
+
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          for (final (label, value) in presets)
+            _dateChip(
+              label,
+              selected: range == value,
+              onTap: () => ref.read(provider.notifier).state = value,
+            ),
+          _dateChip(
+            customLabel,
+            selected: isCustom,
+            icon: Icons.date_range_rounded,
+            onTap: () async {
+              final picked = await showDateRangePicker(
+                context: context,
+                firstDate: DateTime(2000),
+                lastDate: today.add(const Duration(days: 366)),
+                initialDateRange: range == null
+                    ? null
+                    : DateTimeRange(start: range.first, end: range.last),
+              );
+              if (picked != null) {
+                ref.read(provider.notifier).state =
+                    ExpenseDateRange(picked.start, picked.end);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dateChip(
+    String label, {
+    required bool selected,
+    IconData? icon,
+    required VoidCallback onTap,
+  }) {
+    final color = selected ? AppColors.primary : AppColors.textSecondary;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        avatar: icon == null ? null : Icon(icon, size: 16, color: color),
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        selectedColor: AppColors.primarySoft,
+        side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+        labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
+        onSelected: (_) => onTap(),
+      ),
+    );
+  }
+}
+
+class _ExpenseList extends ConsumerStatefulWidget {
   const _ExpenseList({
     required this.rows,
     required this.header,
@@ -217,19 +307,43 @@ class _ExpenseList extends StatefulWidget {
   final String? adminUserName;
 
   @override
-  State<_ExpenseList> createState() => _ExpenseListState();
+  ConsumerState<_ExpenseList> createState() => _ExpenseListState();
 }
 
-class _ExpenseListState extends State<_ExpenseList> {
+class _ExpenseListState extends ConsumerState<_ExpenseList> {
   final _search = TextEditingController();
+  Timer? _debounce;
   String _category = '*';
   String _method = '*';
   String _platform = '*';
 
   @override
+  void initState() {
+    super.initState();
+    // Keep the box in step with a search that is still applied (e.g. after an error rebuilt the list).
+    if (!widget.adminMode) _search.text = ref.read(expenseSearchProvider);
+  }
+
+  @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     super.dispose();
+  }
+
+  /// Pushes the trimmed search to the server query. Admin lists have no server search, so they skip it.
+  void _updateSearch(String text, {bool immediate = false}) {
+    _debounce?.cancel();
+    if (widget.adminMode) return;
+    void write() {
+      ref.read(expenseSearchProvider.notifier).state = text.trim();
+    }
+
+    if (immediate) {
+      write();
+    } else {
+      _debounce = Timer(const Duration(milliseconds: 350), write);
+    }
   }
 
   @override
@@ -275,7 +389,10 @@ class _ExpenseListState extends State<_ExpenseList> {
                 const SizedBox(height: 14),
                 TextField(
                   controller: _search,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (value) {
+                    setState(() {});
+                    _updateSearch(value);
+                  },
                   decoration: InputDecoration(
                     hintText: 'Search expenses',
                     prefixIcon: const Icon(Icons.search_rounded),
@@ -286,6 +403,7 @@ class _ExpenseListState extends State<_ExpenseList> {
                             onPressed: () {
                               _search.clear();
                               setState(() {});
+                              _updateSearch('', immediate: true);
                             },
                             icon: const Icon(Icons.close_rounded),
                           ),
@@ -697,22 +815,30 @@ class _ExpenseTile extends ConsumerWidget {
     );
     if (confirmed == true) {
       final expenseId = '${expense['id']}';
-      if (adminMode) {
-        await ref.read(apiClientProvider).delete(
-              '/admin/users/$adminUserId/expenses/$expenseId',
-            );
-        ref.invalidate(adminUserExpensesProvider(adminUserId!));
-        ref.invalidate(adminAnalyticsProvider);
-        ref.invalidate(adminDashboardProvider);
-      } else {
-        await ref.read(apiClientProvider).delete(
-              '/users/me/expenses/$expenseId',
-            );
-        ref.invalidate(expensesProvider);
-        ref.invalidate(dashboardProvider);
-        ref.invalidate(analyticsProvider);
-        ref.invalidate(budgetsProvider);
-        ref.invalidate(budgetAlertsProvider);
+      if (!context.mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        if (adminMode) {
+          await ref.read(apiClientProvider).delete(
+                '/admin/users/$adminUserId/expenses/$expenseId',
+              );
+          ref.invalidate(adminUserExpensesProvider(adminUserId!));
+          ref.invalidate(adminAnalyticsProvider);
+          ref.invalidate(adminDashboardProvider);
+        } else {
+          await ref.read(apiClientProvider).delete(
+                '/users/me/expenses/$expenseId',
+              );
+          ref.invalidate(expensesProvider);
+          ref.invalidate(dashboardProvider);
+          ref.invalidate(analyticsProvider);
+          ref.invalidate(budgetsProvider);
+          ref.invalidate(budgetAlertsProvider);
+        }
+      } on DioException catch (error) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(apiError(error))),
+        );
       }
     }
   }
@@ -780,6 +906,23 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
   }
 
   Future<void> _save({bool confirmedDuplicate = false}) async {
+    // Ignores taps while a save or the duplicate dialog is open; the confirmed re-entry is allowed.
+    if (_saving && !confirmedDuplicate) return;
+    setState(() => _saving = true);
+    try {
+      await _submit(confirmedDuplicate: confirmedDuplicate);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save the expense. Please try again.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _submit({bool confirmedDuplicate = false}) async {
     if (!_formKey.currentState!.validate()) return;
     final amount = parseMoneyInput(_amount.text)!;
     if (!confirmedDuplicate && widget.expense == null) {
@@ -788,7 +931,8 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
         existing = widget.adminMode
             ? await ref
                 .read(adminUserExpensesProvider(widget.adminUserId!).future)
-            : await ref.read(expensesProvider.future);
+            // Unfiltered on purpose: a duplicate outside the current search or date range must still be found.
+            : await ref.read(apiClientProvider).getList('/users/me/expenses');
       } on DioException catch (error) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -829,12 +973,11 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
             ],
           ),
         );
-        if (proceed == true) return _save(confirmedDuplicate: true);
+        if (proceed == true) return _submit(confirmedDuplicate: true);
         return;
       }
     }
 
-    setState(() => _saving = true);
     final body = <String, dynamic>{
       'item': _item.text.trim(),
       'amount': amount.toString(),
@@ -884,7 +1027,6 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(apiError(error))),
       );
-      setState(() => _saving = false);
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spend_wise/core/network/api_client.dart';
 import 'package:spend_wise/core/theme/app_theme.dart';
+import 'package:spend_wise/core/utils/clock.dart';
 import 'package:spend_wise/features/admin/admin_account_screen.dart';
 import 'package:spend_wise/features/authentication/login_screen.dart';
 import 'package:spend_wise/features/authentication/signup_screen.dart';
@@ -113,7 +114,10 @@ Future<void> _pump(WidgetTester tester, Widget home, {bool loggedIn = true, bool
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(ProviderScope(
-    overrides: [apiClientProvider.overrideWithValue(_FakeApi(loggedIn: loggedIn, admin: admin))],
+    overrides: [
+      apiClientProvider.overrideWithValue(_FakeApi(loggedIn: loggedIn, admin: admin)),
+      clockProvider.overrideWithValue(() => _referenceNow),
+    ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
@@ -127,9 +131,12 @@ Future<void> _pump(WidgetTester tester, Widget home, {bool loggedIn = true, bool
 Map<String, dynamic> _user(String id, String name, String email, {String role = 'USER', String status = 'ACTIVE'}) =>
     {'id': id, 'fullName': name, 'email': email, 'role': role, 'status': status, 'createdAt': _iso(40)};
 
-String _iso(int daysAgo) => DateTime.now().toUtc().subtract(Duration(days: daysAgo)).toIso8601String();
+// Fixed reference time (the day the goldens were recorded, mid-afternoon) so greeting and dates are stable.
+final _referenceNow = DateTime(2026, 12, 1, 14);
 
-final _currentMonth = DateTime.now().toUtc();
+String _iso(int daysAgo) => _referenceNow.toUtc().subtract(Duration(days: daysAgo)).toIso8601String();
+
+final _currentMonth = _referenceNow.toUtc();
 String _monthKey(int monthsAgo) {
   final d = DateTime.utc(_currentMonth.year, _currentMonth.month - monthsAgo);
   return '${d.year}-${d.month.toString().padLeft(2, '0')}';

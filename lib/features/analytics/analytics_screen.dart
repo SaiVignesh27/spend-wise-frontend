@@ -94,18 +94,18 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
             .cast<Map<String, dynamic>>();
         final ranked = [...categories]
           ..sort((left, right) =>
-              _num(right['amount']).compareTo(_num(left['amount'])));
+              parseNumber(right['amount']).compareTo(parseNumber(left['amount'])));
         final total = ranked.fold<double>(
           0,
-          (sum, category) => sum + _num(category['amount']),
+          (sum, category) => sum + parseNumber(category['amount']),
         );
         const colors = AppColors.chart;
         final rows = [
           for (var index = 0; index < ranked.length && index < 6; index++)
             _CategoryRow(
               name: '${ranked[index]['category'] ?? 'Other'}',
-              amount: _num(ranked[index]['amount']),
-              share: total == 0 ? 0 : _num(ranked[index]['amount']) / total,
+              amount: parseNumber(ranked[index]['amount']),
+              share: total == 0 ? 0 : parseNumber(ranked[index]['amount']) / total,
               color: colors[index % colors.length],
             ),
         ];
@@ -299,9 +299,6 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
   }
 }
 
-double _num(Object? value) =>
-    value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
-
 String _compactMoney(double value) {
   if (value.abs() >= 100000) {
     return '₹${(value / 100000).toStringAsFixed(1)}L';
@@ -388,7 +385,7 @@ class _LineSeries {
       for (final month in months)
         _MonthPoint(
           date: DateTime.tryParse('${month['month']}-01'),
-          amount: _num(month['amount']),
+          amount: parseNumber(month['amount']),
         ),
     ];
     final spots = [
