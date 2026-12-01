@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/authentication/app_loading_screen.dart';
@@ -29,30 +29,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/loading',
-        builder: (context, state) => const AppLoadingScreen(),
-      ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: '/signup',
-        builder: (context, state) => const SignUpScreen(),
-      ),
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const HomeScreen(),
-      ),
-      GoRoute(
-        path: '/admin',
-        builder: (context, state) => const HomeScreen(initialIndex: 0),
-      ),
-      GoRoute(
-        path: '/notifications',
-        builder: (context, state) => const NotificationsScreen(),
-      ),
+      GoRoute(path: '/loading', pageBuilder: (c, s) => _page(s, const AppLoadingScreen())),
+      GoRoute(path: '/login', pageBuilder: (c, s) => _page(s, const LoginScreen())),
+      GoRoute(path: '/signup', pageBuilder: (c, s) => _page(s, const SignUpScreen())),
+      GoRoute(path: '/', pageBuilder: (c, s) => _page(s, const HomeScreen())),
+      GoRoute(path: '/admin', pageBuilder: (c, s) => _page(s, const HomeScreen(initialIndex: 0))),
+      GoRoute(path: '/notifications', pageBuilder: (c, s) => _page(s, const NotificationsScreen())),
     ],
   );
   ref.onDispose(() {
@@ -61,6 +43,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// Every route shares one motion: the page fades in while rising 4% of its height.
+CustomTransitionPage<void> _page(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 320),
+      reverseTransitionDuration: const Duration(milliseconds: 260),
+      transitionsBuilder: (context, animation, secondary, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
 
 class _AuthRouterRefresh extends ChangeNotifier {
   _AuthRouterRefresh(Ref ref) {

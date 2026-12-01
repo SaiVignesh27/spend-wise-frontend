@@ -27,7 +27,7 @@ void main() {
     final passwordField = find.widgetWithText(TextFormField, 'Password');
     await tester.enterText(emailField, 'person@example.com');
     await tester.enterText(passwordField, 'wrong-password');
-    await tester.tap(find.text('Sign in securely'));
+    await tester.tap(find.text('Sign in'));
     await tester.pump();
 
     expect(tester.widget<TextFormField>(emailField).controller!.text,
@@ -89,8 +89,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('A clearer view of your money'), findsOneWidget);
-    expect(find.text('Sign in to your account'), findsOneWidget);
-    expect(find.text('Sign in securely'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -106,11 +106,11 @@ void main() {
         'user@example.com');
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Password'), 'incorrect');
-    await tester.tap(find.text('Sign in securely'));
+    await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
 
     expect(find.text('Invalid credentials'), findsOneWidget);
-    expect(find.text('Sign in securely'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
   });
 }
 

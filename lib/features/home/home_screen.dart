@@ -87,16 +87,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : const ['Home', 'Activity', 'Budgets', 'Profile'];
     final icons = isAdmin
         ? const [
-            Icons.dashboard_customize_outlined,
-            Icons.groups_2_outlined,
-            Icons.receipt_long_outlined,
-            Icons.account_circle_outlined,
+            Icons.dashboard_customize_rounded,
+            Icons.groups_2_rounded,
+            Icons.receipt_long_rounded,
+            Icons.account_circle_rounded,
           ]
         : const [
             Icons.home_rounded,
-            Icons.receipt_long_outlined,
-            Icons.savings_outlined,
-            Icons.account_circle_outlined,
+            Icons.receipt_long_rounded,
+            Icons.savings_rounded,
+            Icons.account_circle_rounded,
           ];
     final width = MediaQuery.sizeOf(context).width;
     final extended = width >= 1000;
@@ -108,7 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: 16,
-          backgroundColor: AppColors.background,
+          backgroundColor: AppColors.canvas,
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
           title: Row(
@@ -127,14 +127,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     Text(_greeting(),
                         style: const TextStyle(
-                            color: AppColors.muted,
+                            color: AppColors.textMuted,
                             fontSize: 12,
                             fontWeight: FontWeight.w600)),
                     Text(_firstName(user),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            color: AppColors.navy,
+                            color: AppColors.ink,
                             fontSize: 16,
                             fontWeight: FontWeight.w800)),
                   ],
@@ -169,11 +169,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   margin: const EdgeInsets.fromLTRB(14, 14, 14, 18),
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.indigo, AppColors.indigoLight],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    gradient: AppColors.brandGradient,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Column(
@@ -246,13 +242,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       leading: Icon(
                         icons[index],
                         color: _index == index
-                            ? AppColors.indigo
-                            : AppColors.mutedDark,
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
                       ),
                       title: Text(labels[index]),
                       selected: _index == index,
-                      selectedColor: AppColors.indigo,
-                      selectedTileColor: AppColors.indigoWash,
+                      selectedColor: AppColors.primary,
+                      selectedTileColor: AppColors.primarySoft,
                       minVerticalPadding: 12,
                       horizontalTitleGap: 12,
                       shape: RoundedRectangleBorder(
@@ -328,7 +324,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   _setActivityTab(0);
                   _navigateTo(1);
                 },
-                icon: const Icon(Icons.add),
+                icon: const Icon(Icons.add_rounded),
                 label: const Text('Add expense'),
               )
             : null,
@@ -452,7 +448,7 @@ String _firstName(Map<String, dynamic> user) {
   return name.isEmpty ? 'SpendWise' : name.split(RegExp(r'\s+')).first;
 }
 
-const _pagePadding = EdgeInsets.fromLTRB(22, 8, 22, 100);
+const _pagePadding = EdgeInsets.fromLTRB(20, 8, 20, 100);
 
 class UserDashboard extends ConsumerWidget {
   const UserDashboard({super.key});
@@ -519,7 +515,7 @@ class UserDashboard extends ConsumerWidget {
               if (recent.isEmpty)
                 const SwEmptyCard(
                   message: 'Your expenses will show up here.',
-                  icon: Icons.receipt_long_outlined,
+                  icon: Icons.receipt_long_rounded,
                 )
               else
                 SwCard(
@@ -555,12 +551,12 @@ class _Heading extends StatelessWidget {
         children: [
           Text('Your money, in focus',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: AppColors.navy,
+                    color: AppColors.ink,
                     fontWeight: FontWeight.w800,
                   )),
           const SizedBox(height: 6),
           const Text('A clear picture of this month so far.',
-              style: TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: AppColors.textMuted)),
         ],
       );
 }
@@ -575,15 +571,11 @@ class _HeroBalance extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.navy, AppColors.indigo],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: AppColors.heroGradient,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.indigo.withValues(alpha: 0.28),
+              color: AppColors.primary.withValues(alpha: 0.28),
               blurRadius: 24,
               offset: const Offset(0, 10),
             ),
@@ -594,7 +586,7 @@ class _HeroBalance extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.account_balance_wallet_outlined,
+                Icon(Icons.account_balance_wallet_rounded,
                     color: Colors.white.withValues(alpha: 0.8), size: 20),
                 const SizedBox(width: 8),
                 Text('Available balance',
@@ -634,7 +626,7 @@ class _StatRow extends StatelessWidget {
       child: SwStatTile(
         label: 'Income',
         icon: Icons.south_west_rounded,
-        color: AppColors.teal,
+        color: AppColors.success,
         value: _figure(income),
       ),
     );
@@ -643,7 +635,7 @@ class _StatRow extends StatelessWidget {
       child: SwStatTile(
         label: 'Spent this month',
         icon: Icons.north_east_rounded,
-        color: AppColors.indigo,
+        color: AppColors.primary,
         value: _figure(spent),
       ),
     );
@@ -669,7 +661,7 @@ class _StatRow extends StatelessWidget {
         child: SwAnimatedMoney(
           value: value,
           style: const TextStyle(
-              color: AppColors.navy, fontWeight: FontWeight.w800, fontSize: 18),
+              color: AppColors.ink, fontWeight: FontWeight.w800, fontSize: 18),
         ),
       );
 }
@@ -687,8 +679,8 @@ class _BudgetCard extends StatelessWidget {
     final color = ratio >= 1
         ? AppColors.danger
         : ratio >= 0.8
-            ? AppColors.amber
-            : AppColors.teal;
+            ? AppColors.warning
+            : AppColors.success;
     final message = !hasBudget
         ? 'Set a monthly budget to track your progress.'
         : ratio >= 1
@@ -705,14 +697,14 @@ class _BudgetCard extends StatelessWidget {
             children: [
               const Text('Monthly budget',
                   style: TextStyle(
-                      fontWeight: FontWeight.w700, color: AppColors.navy)),
+                      fontWeight: FontWeight.w700, color: AppColors.ink)),
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: SwAnimatedMoney(
                     value: budget,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, color: AppColors.navy),
+                        fontWeight: FontWeight.w700, color: AppColors.ink),
                   ),
                 ),
               ),
@@ -721,7 +713,7 @@ class _BudgetCard extends StatelessWidget {
           const SizedBox(height: 14),
           TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0, end: ratio),
-            duration: const Duration(milliseconds: 900),
+            duration: const Duration(milliseconds: 600),
             curve: Curves.easeOutCubic,
             builder: (context, progress, _) => TweenAnimationBuilder<Color?>(
               tween: ColorTween(begin: color, end: color),
@@ -736,7 +728,7 @@ class _BudgetCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(message, style: const TextStyle(color: AppColors.muted)),
+          Text(message, style: const TextStyle(color: AppColors.textMuted)),
         ],
       ),
     );
@@ -778,11 +770,11 @@ class _ExpenseRow extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.indigo.withValues(alpha: 0.1),
+                    color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.shopping_bag_outlined,
-                      color: AppColors.indigo),
+                  child: const Icon(Icons.shopping_bag_rounded,
+                      color: AppColors.primary),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -794,20 +786,20 @@ class _ExpenseRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: AppColors.navy)),
+                              color: AppColors.ink)),
                       const SizedBox(height: 2),
                       Text(meta,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              color: AppColors.muted, fontSize: 12)),
+                              color: AppColors.textMuted, fontSize: 12)),
                     ],
                   ),
                 ),
                 const SizedBox(width: 10),
                 Text('−${formatMoney(expense['amount'])}',
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, color: AppColors.navy)),
+                        fontWeight: FontWeight.w700, color: AppColors.ink)),
               ],
             ),
           ),

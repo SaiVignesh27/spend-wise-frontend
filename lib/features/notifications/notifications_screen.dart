@@ -15,8 +15,7 @@ class NotificationsScreen extends ConsumerWidget {
     final notifications = ref.watch(budgetAlertsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('Notifications'),
       ),
       body: notifications.when(
         loading: () => ListView(
@@ -46,7 +45,7 @@ class NotificationsScreen extends ConsumerWidget {
                         ? 'You’re all caught up.'
                         : '$unread unread budget ${unread == 1 ? 'alert' : 'alerts'}',
                     style: const TextStyle(
-                        color: AppColors.muted, fontWeight: FontWeight.w600),
+                        color: AppColors.textMuted, fontWeight: FontWeight.w600),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -101,10 +100,8 @@ class _NotificationCardState extends ConsumerState<_NotificationCard> {
   Widget build(BuildContext context) {
     final notification = widget.notification;
     final isRead = notification['readAt'] != null;
-    final background = isRead
-        ? AppColors.surface
-        : AppColors.amber.withValues(alpha: 0.06);
-    final accent = isRead ? AppColors.border : AppColors.amber;
+    final background = isRead ? AppColors.surface : AppColors.warningSoft;
+    final accent = isRead ? AppColors.border : AppColors.warning;
 
     // Colour changes (read state) animate instead of snapping.
     return Padding(
@@ -143,8 +140,8 @@ class _NotificationCardState extends ConsumerState<_NotificationCard> {
                                 Text('${notification['budgetName'] ?? 'Budget'}',
                                     style: TextStyle(
                                         color: isRead
-                                            ? AppColors.mutedDark
-                                            : AppColors.navy,
+                                            ? AppColors.textSecondary
+                                            : AppColors.ink,
                                         fontWeight: isRead
                                             ? FontWeight.w600
                                             : FontWeight.w800)),
@@ -152,13 +149,13 @@ class _NotificationCardState extends ConsumerState<_NotificationCard> {
                                 Text(
                                   'Reached ${notification['thresholdPercentage']}% · ${formatMoney(notification['spentAmount'])} spent',
                                   style: const TextStyle(
-                                      color: AppColors.mutedDark),
+                                      color: AppColors.textSecondary),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   formatDate(notification['createdAt']),
                                   style: const TextStyle(
-                                      color: AppColors.muted, fontSize: 12),
+                                      color: AppColors.textMuted, fontSize: 12),
                                 ),
                               ],
                             ),
@@ -172,7 +169,7 @@ class _NotificationCardState extends ConsumerState<_NotificationCard> {
                               height: 8,
                               margin: const EdgeInsets.only(top: 5, left: 8),
                               decoration: const BoxDecoration(
-                                  color: AppColors.indigo,
+                                  color: AppColors.primary,
                                   shape: BoxShape.circle),
                             ),
                           ),
@@ -220,16 +217,14 @@ class _StatusIcon extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isRead
-                      ? AppColors.backgroundAlt
-                      : AppColors.amber.withValues(alpha: 0.14),
+                  color: isRead ? AppColors.canvasAlt : AppColors.warningSoft,
                 ),
                 child: Icon(
                   isRead
                       ? Icons.done_all_rounded
-                      : Icons.notifications_active_outlined,
+                      : Icons.notifications_active_rounded,
                   size: 20,
-                  color: isRead ? AppColors.muted : AppColors.amber,
+                  color: isRead ? AppColors.textMuted : AppColors.warning,
                 ),
               ),
       );
@@ -254,7 +249,7 @@ class _EmptyNotifications extends StatelessWidget {
             child: Text(
               'Budget alerts will appear here when your spending reaches the threshold you set.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.muted),
+              style: TextStyle(color: AppColors.textMuted),
             ),
           ),
         ],

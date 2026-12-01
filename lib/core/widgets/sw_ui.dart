@@ -30,7 +30,7 @@ class SwCard extends StatelessWidget {
         border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.navy.withValues(alpha: 0.04),
+            color: AppColors.ink.withValues(alpha: 0.04),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -61,7 +61,7 @@ class SwSectionHeader extends StatelessWidget {
           Expanded(
             child: Text(title,
                 style: const TextStyle(
-                    fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.navy)),
+                    fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink)),
           ),
           if (action != null) action!,
         ],
@@ -70,7 +70,7 @@ class SwSectionHeader extends StatelessWidget {
 
 /// Friendly empty state shown in place of an empty list.
 class SwEmptyCard extends StatelessWidget {
-  const SwEmptyCard({super.key, required this.message, this.icon = Icons.inbox_outlined});
+  const SwEmptyCard({super.key, required this.message, this.icon = Icons.inbox_rounded});
 
   final String message;
   final IconData icon;
@@ -83,13 +83,13 @@ class SwEmptyCard extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(color: AppColors.indigoWash, shape: BoxShape.circle),
-              child: Icon(icon, color: AppColors.indigo),
+              decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
+              child: Icon(icon, color: AppColors.primary),
             ),
             const SizedBox(height: 14),
             Text(message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted, height: 1.4)),
+                style: const TextStyle(color: AppColors.textMuted, height: 1.4)),
           ],
         ),
       );
@@ -109,13 +109,13 @@ class SwLoadError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off_outlined, size: 42, color: AppColors.muted),
+              const Icon(Icons.cloud_off_rounded, size: 42, color: AppColors.textMuted),
               const SizedBox(height: 12),
               Text(message, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(Icons.refresh_rounded),
                 label: const Text('Try again'),
               ),
             ],
@@ -177,7 +177,7 @@ class SwAnimatedMoney extends StatelessWidget {
     final target = value is num ? (value as num).toDouble() : double.tryParse('$value') ?? 0;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: target),
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 600),
       curve: Curves.easeOutCubic,
       builder: (context, animated, _) => Text(formatMoney(animated), style: style),
     );
@@ -220,12 +220,12 @@ class SwStatTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
                   const SizedBox(height: 4),
                   value,
                   if (detail != null) ...[
                     const SizedBox(height: 2),
-                    Text(detail!, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                    Text(detail!, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                   ],
                 ],
               ),
@@ -270,7 +270,7 @@ class _SwSkeletonState extends State<SwSkeleton> with SingleTickerProviderStateM
             gradient: LinearGradient(
               begin: Alignment(-1.5 + _controller.value * 3, 0),
               end: Alignment(-0.5 + _controller.value * 3, 0),
-              colors: const [AppColors.backgroundAlt, AppColors.border, AppColors.backgroundAlt],
+              colors: const [AppColors.canvasAlt, AppColors.border, AppColors.canvasAlt],
             ),
           ),
         ),

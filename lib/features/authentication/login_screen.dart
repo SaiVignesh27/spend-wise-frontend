@@ -113,14 +113,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _loginCard(AuthState auth) => Container(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
           boxShadow: [
             BoxShadow(
-              color: AppColors.indigo.withValues(alpha: 0.12),
+              color: AppColors.primary.withValues(alpha: 0.12),
               blurRadius: 40,
               offset: const Offset(0, 16),
             ),
@@ -138,7 +138,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Text(
                     'SPENDWISE ACCOUNT',
                     style: TextStyle(
-                      color: AppColors.muted,
+                      color: AppColors.textMuted,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.75,
@@ -146,18 +146,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               Text(
-                'Sign in to your account',
+                'Welcome back',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: AppColors.navy,
+                      color: AppColors.ink,
                       fontWeight: FontWeight.w800,
                     ),
               ),
               const SizedBox(height: 8),
               const Text(
                 'A clearer view of your finances is one secure sign-in away.',
-                style: TextStyle(color: AppColors.mutedDark, height: 1.45),
+                style: TextStyle(color: AppColors.textSecondary, height: 1.45),
               ),
               const SizedBox(height: 24),
               TextFormField(
@@ -177,7 +177,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       : 'Enter a valid email address';
                 },
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _password,
                 obscureText: _obscurePassword,
@@ -192,8 +192,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         setState(() => _obscurePassword = !_obscurePassword),
                     icon: Icon(
                       _obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_off_rounded,
                     ),
                   ),
                 ),
@@ -205,39 +205,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 duration: const Duration(milliseconds: 220),
                 child: _errorMessage == null
                     ? const SizedBox.shrink(key: ValueKey('no-error'))
-                    : Container(
-                        key: const ValueKey('error'),
-                        margin: const EdgeInsets.only(top: 14),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.danger.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.danger.withValues(alpha: 0.18),
-                          ),
-                        ),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.error_outline_rounded,
-                                  size: 19, color: AppColors.danger),
-                              const SizedBox(width: 9),
-                              Expanded(
-                                child: Text(
-                                  _errorMessage!,
-                                  style: const TextStyle(
-                                    color: AppColors.danger,
-                                    fontSize: 13,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    : _ErrorBanner(key: const ValueKey('error'), message: _errorMessage!),
               ),
               const SizedBox(height: 24),
               _GradientButton(
@@ -256,7 +224,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Sign in securely',
+                            'Sign in',
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           SizedBox(width: 8),
@@ -264,27 +232,62 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ],
                       ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Center(
                 child: TextButton(
-                  onPressed: () => context.go('/signup'),
+                  // Push (not go) so the sign-up screen's back arrow returns here.
+                  onPressed: () => context.push('/signup'),
                   child: const Text('New here? Create an account'),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.verified_user_outlined, size: 15, color: AppColors.teal),
+                  Icon(Icons.verified_user_rounded, size: 15, color: AppColors.success),
                   SizedBox(width: 7),
                   Flexible(
                     child: Text(
                       'Your account is protected with secure sign-in',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.muted, fontSize: 12),
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Inline server or network error, announced to screen readers when it appears.
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.dangerSoft,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.danger.withValues(alpha: 0.18)),
+        ),
+        child: Semantics(
+          liveRegion: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.error_outline_rounded, size: 19, color: AppColors.danger),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(color: AppColors.danger, fontSize: 13, height: 1.4),
+                ),
               ),
             ],
           ),
@@ -302,7 +305,7 @@ class _AuthBackground extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [AppColors.background, AppColors.indigoWash, AppColors.tealWash],
+            colors: [AppColors.canvas, AppColors.primarySoft, AppColors.successSoft],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -312,12 +315,12 @@ class _AuthBackground extends StatelessWidget {
             const Positioned(
               top: -120,
               right: -100,
-              child: _Glow(size: 320, color: AppColors.indigoLight, opacity: 0.22),
+              child: _Glow(size: 320, color: AppColors.primaryLight, opacity: 0.22),
             ),
             const Positioned(
               bottom: -160,
               left: -110,
-              child: _Glow(size: 360, color: AppColors.teal, opacity: 0.18),
+              child: _Glow(size: 360, color: AppColors.success, opacity: 0.18),
             ),
             child,
           ],
@@ -334,10 +337,10 @@ class _CompactHeader extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 76),
+          padding: const EdgeInsets.fromLTRB(20, 28, 20, 76),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppColors.navy, AppColors.indigo, AppColors.teal],
+              colors: [AppColors.ink, AppColors.primary, AppColors.success],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -393,7 +396,7 @@ class _BrandPanel extends StatelessWidget {
           padding: const EdgeInsets.all(42),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppColors.navy, AppColors.indigo, AppColors.teal],
+              colors: [AppColors.ink, AppColors.primary, AppColors.success],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -408,7 +411,7 @@ class _BrandPanel extends StatelessWidget {
               const Positioned(
                 bottom: -130,
                 left: -90,
-                child: _Glow(size: 320, color: AppColors.indigoLight, opacity: 0.3),
+                child: _Glow(size: 320, color: AppColors.primaryLight, opacity: 0.3),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,9 +455,9 @@ class _BrandPanel extends StatelessWidget {
                     spacing: 10,
                     runSpacing: 10,
                     children: [
-                      _FeaturePill(icon: Icons.receipt_long_outlined, label: 'Track expenses'),
-                      _FeaturePill(icon: Icons.savings_outlined, label: 'Plan budgets'),
-                      _FeaturePill(icon: Icons.insights_outlined, label: 'See trends'),
+                      _FeaturePill(icon: Icons.receipt_long_rounded, label: 'Track expenses'),
+                      _FeaturePill(icon: Icons.savings_rounded, label: 'Plan budgets'),
+                      _FeaturePill(icon: Icons.insights_rounded, label: 'See trends'),
                     ],
                   ),
                 ],
@@ -492,7 +495,7 @@ class _FinancePreview extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Icon(Icons.more_horiz, color: Colors.white70),
+                Icon(Icons.more_horiz_rounded, color: Colors.white.withValues(alpha: 0.7)),
               ],
             ),
             const SizedBox(height: 14),
@@ -530,7 +533,7 @@ class _FinancePreview extends StatelessWidget {
                   // The line draws itself in once, then stays still.
                   child: TweenAnimationBuilder<double>(
                     tween: Tween<double>(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 900),
+                    duration: const Duration(milliseconds: 600),
                     curve: Curves.easeOutCubic,
                     builder: (context, progress, _) => CustomPaint(
                       painter: _SparklinePainter(progress),
@@ -602,13 +605,13 @@ class _GradientButton extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [AppColors.indigo, AppColors.indigoLight],
+              colors: [AppColors.primary, AppColors.primaryLight],
             ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               if (onPressed != null)
                 BoxShadow(
-                  color: AppColors.indigo.withValues(alpha: 0.32),
+                  color: AppColors.primary.withValues(alpha: 0.32),
                   blurRadius: 22,
                   offset: const Offset(0, 10),
                 ),
@@ -647,10 +650,10 @@ class _BrandMark extends StatelessWidget {
         height: size,
         padding: EdgeInsets.all(size * 0.14),
         decoration: BoxDecoration(
-          color: onDark ? Colors.white.withValues(alpha: 0.16) : AppColors.indigoWash,
+          color: onDark ? Colors.white.withValues(alpha: 0.16) : AppColors.primarySoft,
           borderRadius: BorderRadius.circular(size * 0.3),
           border: Border.all(
-            color: onDark ? Colors.white.withValues(alpha: 0.22) : Colors.white,
+            color: onDark ? Colors.white.withValues(alpha: 0.22) : AppColors.surface,
           ),
         ),
         child: Image.asset(
@@ -674,9 +677,7 @@ class _Glow extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [color.withValues(alpha: opacity), color.withValues(alpha: 0)],
-            ),
+            color: color.withValues(alpha: opacity),
           ),
           child: SizedBox.square(dimension: size),
         ),

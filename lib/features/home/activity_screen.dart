@@ -28,7 +28,7 @@ class ActivityScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 260),
@@ -48,7 +48,7 @@ class ActivityScreen extends StatelessWidget {
                     selectedTab == 0 ? 'Your activity' : 'Your insights',
                     key: ValueKey(selectedTab),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.navy,
+                          color: AppColors.ink,
                           fontWeight: FontWeight.w800,
                         ),
                   ),
@@ -56,21 +56,21 @@ class ActivityScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 SegmentedButton<int>(
                   style: SegmentedButton.styleFrom(
-                    selectedBackgroundColor: AppColors.indigoWash,
-                    selectedForegroundColor: AppColors.indigo,
-                    foregroundColor: AppColors.mutedDark,
+                    selectedBackgroundColor: AppColors.primarySoft,
+                    selectedForegroundColor: AppColors.primary,
+                    foregroundColor: AppColors.textSecondary,
                     side: const BorderSide(color: AppColors.border),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w700),
                   ),
                   segments: const [
                     ButtonSegment(
                       value: 0,
-                      icon: Icon(Icons.receipt_long_outlined, size: 17),
+                      icon: Icon(Icons.receipt_long_rounded, size: 17),
                       label: Text('Expenses'),
                     ),
                     ButtonSegment(
                       value: 1,
-                      icon: Icon(Icons.insights_outlined, size: 17),
+                      icon: Icon(Icons.insights_rounded, size: 17),
                       label: Text('Insights'),
                     ),
                   ],

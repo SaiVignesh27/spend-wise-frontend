@@ -15,15 +15,17 @@ import '../../core/widgets/sw_ui.dart';
 /// Percent at which a budget counts as "at risk" (amber state and up).
 const _atRiskPercent = 80.0;
 
+const _pagePadding = EdgeInsets.fromLTRB(20, 20, 20, 32);
+
 double _num(Object? value) =>
     value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
 
-/// Teal under 80%, amber 80-99%, red at 100% and above.
+/// Green under 80%, amber 80-99%, red at 100% and above.
 Color _stateColor(double percentage) => percentage >= 100
     ? AppColors.danger
     : percentage >= _atRiskPercent
-        ? AppColors.amber
-        : AppColors.teal;
+        ? AppColors.warning
+        : AppColors.success;
 
 Future<void> _showBudgetForm(BuildContext context,
         {Map<String, dynamic>? budget}) =>
@@ -42,11 +44,11 @@ class BudgetScreen extends ConsumerWidget {
     final budgets = ref.watch(budgetsProvider);
     return budgets.when(
       loading: () => ListView(
-        padding: const EdgeInsets.all(20),
+        padding: _pagePadding,
         children: const [SwSkeletonList(count: 4)],
       ),
-      error: (_, __) => _LoadError(
-        message: 'Could not load budgets · Retry',
+      error: (_, __) => SwLoadError(
+        message: 'Could not load budgets.',
         onRetry: () => ref.invalidate(budgetsProvider),
       ),
       data: (rows) {
@@ -63,29 +65,25 @@ class BudgetScreen extends ConsumerWidget {
             ]);
           },
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            padding: _pagePadding,
             children: [
               Row(
                 children: [
                   Expanded(
                     child: Text('Budgets',
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
-                            ?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.navy)),
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800, color: AppColors.ink)),
                   ),
                   FilledButton.icon(
                     onPressed: () => _showBudgetForm(context),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Icons.add_rounded),
                     label: const Text('New budget'),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
               const Text('Keep your spending aligned with what matters.',
-                  style: TextStyle(color: AppColors.muted)),
+                  style: TextStyle(color: AppColors.textMuted)),
               const SizedBox(height: 18),
               SwFadeIn(child: _SummaryHero(summary: summary)),
               const SizedBox(height: 22),
@@ -93,7 +91,7 @@ class BudgetScreen extends ConsumerWidget {
               if (items.isEmpty)
                 const SwEmptyCard(
                   message: 'No budgets for this month yet.',
-                  icon: Icons.savings_outlined,
+                  icon: Icons.savings_rounded,
                 )
               else
                 for (var index = 0; index < items.length; index++)
@@ -152,70 +150,70 @@ class _SummaryHero extends StatelessWidget {
     final overall = summary.limit <= 0
         ? 0.0
         : (summary.spent / summary.limit).clamp(0.0, 1.0).toDouble();
-    return Container(
-      padding: const EdgeInsets.all(20),
+    final onHero = AppColors.surface.withValues(alpha: 0.8);
+    return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.indigo, AppColors.indigoLight],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: AppColors.brandGradient,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.indigo.withValues(alpha: 0.25),
+            color: AppColors.primary.withValues(alpha: 0.25),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('This month',
-              style: TextStyle(
-                  color: Colors.white70, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          SwAnimatedMoney(
-            value: summary.spent,
-            style: const TextStyle(
-                color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
-          ),
-          Text('spent of ${formatMoney(summary.limit)} limit',
-              style: const TextStyle(color: Colors.white70)),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: overall),
-              duration: const Duration(milliseconds: 700),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, _) => LinearProgressIndicator(
-                value: value,
-                minHeight: 8,
-                backgroundColor: Colors.white24,
-                color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('This month',
+                style: TextStyle(color: onHero, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            SwAnimatedMoney(
+              value: summary.spent,
+              style: const TextStyle(
+                  color: AppColors.surface,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800),
+            ),
+            Text('spent of ${formatMoney(summary.limit)} limit',
+                style: TextStyle(color: onHero)),
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: overall),
+                duration: const Duration(milliseconds: 550),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 8,
+                  backgroundColor: AppColors.surface.withValues(alpha: 0.25),
+                  color: AppColors.surface,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _HeroStat(
-                  label: 'Remaining',
-                  value: formatMoney(summary.limit - summary.spent),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _HeroStat(
+                    label: 'Remaining',
+                    value: formatMoney(summary.limit - summary.spent),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _HeroStat(
-                  label: 'At risk',
-                  value: '${summary.atRisk} of ${summary.count}',
+                Expanded(
+                  child: _HeroStat(
+                    label: 'At risk',
+                    value: '${summary.atRisk} of ${summary.count}',
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -231,11 +229,12 @@ class _HeroStat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
-              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              style: TextStyle(
+                  color: AppColors.surface.withValues(alpha: 0.8), fontSize: 12)),
           const SizedBox(height: 2),
           Text(value,
               style: const TextStyle(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   fontWeight: FontWeight.w700,
                   fontSize: 15)),
         ],
@@ -257,7 +256,7 @@ class _AlertsStrip extends ConsumerWidget {
             const Expanded(child: Text('Budget alerts could not be loaded.')),
             IconButton(
               onPressed: () => ref.invalidate(budgetAlertsProvider),
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(Icons.refresh_rounded),
             ),
           ],
         ),
@@ -270,7 +269,7 @@ class _AlertsStrip extends ConsumerWidget {
             const SwSectionHeader(title: 'Budget alerts'),
             const SizedBox(height: 10),
             SizedBox(
-              height: 96,
+              height: 84,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: items.length,
@@ -294,36 +293,37 @@ class _AlertCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 220,
+        width: 210,
         child: SwCard(
-          color: AppColors.amber.withValues(alpha: 0.08),
-          padding: const EdgeInsets.all(14),
+          color: AppColors.warningSoft,
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.notifications_active_outlined,
-                      size: 16, color: AppColors.amber),
+                  const Icon(Icons.notifications_active_rounded,
+                      size: 16, color: AppColors.warning),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text('${alert['budgetName'] ?? 'Budget'}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.navy)),
+                            fontWeight: FontWeight.w800, color: AppColors.ink)),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text('Reached ${alert['thresholdPercentage']}%',
                   style: const TextStyle(
-                      color: AppColors.navy, fontWeight: FontWeight.w600)),
+                      color: AppColors.ink,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13)),
               Text('${formatMoney(alert['spentAmount'])} spent',
-                  style:
-                      const TextStyle(color: AppColors.muted, fontSize: 12)),
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, fontSize: 12)),
             ],
           ),
         ),
@@ -363,12 +363,12 @@ class _BudgetCard extends ConsumerWidget {
                         style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
-                            color: AppColors.navy)),
+                            color: AppColors.ink)),
                     const SizedBox(height: 4),
                     Text(
                         '${budget['category'] ?? 'Overall'} · ${formatDate(budget['budgetMonth'])}',
                         style: const TextStyle(
-                            color: AppColors.muted, fontSize: 13)),
+                            color: AppColors.textMuted, fontSize: 13)),
                   ],
                 ),
               ),
@@ -386,9 +386,9 @@ class _BudgetCard extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('${formatMoney(spent)} spent',
-                  style: const TextStyle(color: AppColors.muted)),
+                  style: const TextStyle(color: AppColors.textSecondary)),
               Text('of ${formatMoney(amount)}',
-                  style: const TextStyle(color: AppColors.muted)),
+                  style: const TextStyle(color: AppColors.textMuted)),
             ],
           ),
           const SizedBox(height: 12),
@@ -456,7 +456,7 @@ class _Ring extends StatelessWidget {
           children: [
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: progress),
-              duration: const Duration(milliseconds: 650),
+              duration: const Duration(milliseconds: 550),
               curve: Curves.easeOutCubic,
               builder: (context, value, _) => CustomPaint(
                 size: const Size.square(60),
@@ -465,9 +465,7 @@ class _Ring extends StatelessWidget {
             ),
             Text('${percent.round()}%',
                 style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13)),
+                    color: color, fontWeight: FontWeight.w800, fontSize: 13)),
           ],
         ),
       );
@@ -519,58 +517,29 @@ class _AlertPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = active ? AppColors.teal : AppColors.muted;
+    final tint = active ? AppColors.warning : AppColors.textMuted;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: tint.withValues(alpha: 0.08),
+        color: tint.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: tint.withValues(alpha: 0.3)),
+        border: Border.all(color: tint.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(active ? Icons.check_circle : Icons.circle_outlined,
+          Icon(active ? Icons.notifications_active_rounded : Icons.circle_rounded,
               size: 14, color: tint),
           const SizedBox(width: 6),
           Text(label,
-              style: TextStyle(
-                  color: tint, fontSize: 12, fontWeight: FontWeight.w600)),
+              style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600)),
         ],
       ),
     );
   }
-}
-
-class _LoadError extends StatelessWidget {
-  const _LoadError({required this.message, required this.onRetry});
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.cloud_off_outlined,
-                  size: 42, color: AppColors.muted),
-              const SizedBox(height: 12),
-              Text(message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: AppColors.navy, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 14),
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
-      );
 }
 
 class BudgetForm extends ConsumerStatefulWidget {
@@ -674,7 +643,7 @@ class _BudgetFormState extends ConsumerState<BudgetForm> {
                     style: Theme.of(context)
                         .textTheme
                         .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800)),
+                        ?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
                 const SizedBox(height: 18),
                 TextFormField(
                   controller: _name,
@@ -686,7 +655,7 @@ class _BudgetFormState extends ConsumerState<BudgetForm> {
                 const SizedBox(height: 12),
                 AppDropdownField<String>(
                   label: 'Budget applies to',
-                  icon: Icons.category_outlined,
+                  icon: Icons.category_rounded,
                   value: _category,
                   items: [
                     const DropdownMenuItem(
@@ -714,7 +683,7 @@ class _BudgetFormState extends ConsumerState<BudgetForm> {
                 const SizedBox(height: 12),
                 AppDropdownField<int>(
                   label: 'Notify me when spending reaches',
-                  icon: Icons.notifications_active_outlined,
+                  icon: Icons.notifications_active_rounded,
                   value: _alertSelection,
                   items: [
                     for (final percentage in _alertOptions)
@@ -753,7 +722,7 @@ class _BudgetFormState extends ConsumerState<BudgetForm> {
                   padding: EdgeInsets.only(top: 8),
                   child: Text(
                     'You’ll see an in-app notification once this limit is reached.',
-                    style: TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -771,7 +740,7 @@ class _BudgetFormState extends ConsumerState<BudgetForm> {
                           _month = DateTime(selected.year, selected.month));
                     }
                   },
-                  icon: const Icon(Icons.calendar_month_outlined),
+                  icon: const Icon(Icons.calendar_month_rounded),
                   label: Text(DateFormat('MMMM yyyy').format(_month)),
                 ),
                 const SizedBox(height: 16),

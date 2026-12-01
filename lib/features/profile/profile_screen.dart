@@ -18,7 +18,7 @@ class ProfileScreen extends ConsumerWidget {
     final user = ref.watch(authProvider).user ?? const <String, dynamic>{};
     final salaries = adminMode ? null : ref.watch(salariesProvider);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
         Text('Profile',
             style: Theme.of(context)
@@ -44,10 +44,10 @@ class ProfileScreen extends ConsumerWidget {
             padding: EdgeInsets.zero,
             child: ListTile(
               leading:
-                  const Icon(Icons.manage_accounts_outlined, color: AppColors.indigo),
+                  const Icon(Icons.manage_accounts_rounded, color: AppColors.primary),
               title: const Text('Edit account',
                   style: TextStyle(fontWeight: FontWeight.w700)),
-              trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+              trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
               onTap: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
@@ -77,7 +77,7 @@ class ProfileScreen extends ConsumerWidget {
                 if (context.mounted) context.go('/login');
               }
             },
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout_rounded),
             label: const Text('Sign out'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.danger,
@@ -97,12 +97,9 @@ class ProfileScreen extends ConsumerWidget {
   ) =>
       salaries.when(
         loading: () => const SwSkeletonList(count: 1),
-        error: (_, __) => Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton(
-            onPressed: () => ref.invalidate(salariesProvider),
-            child: const Text('Could not load salary details · Retry'),
-          ),
+        error: (_, __) => SwLoadError(
+          message: 'Could not load salary details.',
+          onRetry: () => ref.invalidate(salariesProvider),
         ),
         data: (rows) {
           if (rows.isEmpty) {
@@ -112,11 +109,11 @@ class ProfileScreen extends ConsumerWidget {
                 children: [
                   const Text(
                       'Add your take-home salary to track your balance.',
-                      style: TextStyle(color: AppColors.muted, height: 1.4)),
+                      style: TextStyle(color: AppColors.textMuted, height: 1.4)),
                   const SizedBox(height: 12),
                   FilledButton.tonalIcon(
                     onPressed: () => _openSalaryForm(context),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Icons.add_rounded),
                     label: const Text('Add salary'),
                   ),
                 ],
@@ -155,11 +152,7 @@ class _ProfileHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.navy, AppColors.indigo],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -222,11 +215,7 @@ class _SalaryCard extends StatelessWidget {
           child: Ink(
             padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.teal, AppColors.indigo],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: AppColors.brandGradient,
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
@@ -234,15 +223,15 @@ class _SalaryCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text('Take-home salary',
                           style: TextStyle(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.8),
                               fontWeight: FontWeight.w600)),
                     ),
                     IconButton(
                       tooltip: 'Edit salary',
-                      icon: const Icon(Icons.edit_outlined, color: Colors.white),
+                      icon: const Icon(Icons.edit_rounded, color: Colors.white),
                       onPressed: onEdit,
                     ),
                   ],
@@ -334,7 +323,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   @override
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.fromLTRB(
-            22, 18, 22, 18 + MediaQuery.viewInsetsOf(context).bottom),
+            20, 18, 20, 18 + MediaQuery.viewInsetsOf(context).bottom),
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -357,7 +346,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
                     labelText: 'Name',
-                    prefixIcon: Icon(Icons.person_outline),
+                    prefixIcon: Icon(Icons.person_outline_rounded),
                   ),
                   validator: (value) => value == null || value.trim().isEmpty
                       ? 'Enter your name'
@@ -370,7 +359,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
                     labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
+                    prefixIcon: Icon(Icons.email_rounded),
                   ),
                   validator: (value) {
                     final email = value?.trim() ?? '';
@@ -408,7 +397,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     forceErrorText: _currentPasswordError,
                     decoration: const InputDecoration(
                       labelText: 'Current password',
-                      prefixIcon: Icon(Icons.lock_outline),
+                      prefixIcon: Icon(Icons.lock_outline_rounded),
                     ),
                     validator: (value) {
                       if (_newPassword.text.isEmpty) return null;
@@ -427,7 +416,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     obscureText: true,
                     decoration: const InputDecoration(
                       labelText: 'New password',
-                      prefixIcon: Icon(Icons.lock_reset_outlined),
+                      prefixIcon: Icon(Icons.lock_reset_rounded),
                     ),
                     validator: (value) {
                       if (_currentPassword.text.isNotEmpty &&
@@ -443,7 +432,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     padding: EdgeInsets.only(top: 4),
                     child: Text(
                       'At least 6 characters, with uppercase, lowercase, a number, and a special character.',
-                      style: TextStyle(color: AppColors.muted, fontSize: 12),
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -452,7 +441,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     obscureText: true,
                     decoration: const InputDecoration(
                       labelText: 'Confirm new password',
-                      prefixIcon: Icon(Icons.lock_outline),
+                      prefixIcon: Icon(Icons.lock_outline_rounded),
                     ),
                     validator: (value) {
                       if (_newPassword.text.isEmpty) return null;
@@ -465,7 +454,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
                       'Password changes require your current password.',
-                      style: TextStyle(color: AppColors.muted, fontSize: 12),
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                     ),
                   ),
                 ],
@@ -495,14 +484,14 @@ class _ProfileFormError extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.danger.withValues(alpha: 0.08),
+          color: AppColors.dangerSoft,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.danger.withValues(alpha: 0.25)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.error_outline, color: AppColors.danger, size: 20),
+            const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 20),
             const SizedBox(width: 8),
             Expanded(
               child: Text(message,
@@ -548,7 +537,7 @@ class _SalaryDetailsSheet extends StatelessWidget {
         top: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-              22, 18, 22, 22 + MediaQuery.viewInsetsOf(context).bottom),
+              20, 18, 20, 22 + MediaQuery.viewInsetsOf(context).bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -573,12 +562,12 @@ class _SalaryDetailsSheet extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 'Effective from ${formatDate(salary['effectiveFrom'])}',
-                style: const TextStyle(color: AppColors.muted),
+                style: const TextStyle(color: AppColors.textMuted),
               ),
               const SizedBox(height: 18),
               FilledButton.icon(
                 onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined),
+                icon: const Icon(Icons.edit_rounded),
                 label: const Text('Edit salary'),
               ),
             ],
@@ -597,11 +586,11 @@ class _SalaryDetailRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         children: [
           Expanded(
-            child: Text(label, style: const TextStyle(color: AppColors.muted)),
+            child: Text(label, style: const TextStyle(color: AppColors.textMuted)),
           ),
           Text(formatMoney(amount),
               style: const TextStyle(
-                  color: AppColors.navy, fontWeight: FontWeight.w700)),
+                  color: AppColors.ink, fontWeight: FontWeight.w700)),
         ],
       );
 }
@@ -680,7 +669,7 @@ class _SalaryFormState extends ConsumerState<SalaryForm> {
   @override
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.fromLTRB(
-            22, 18, 22, 18 + MediaQuery.viewInsetsOf(context).bottom),
+            20, 18, 20, 18 + MediaQuery.viewInsetsOf(context).bottom),
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -714,7 +703,7 @@ class _SalaryFormState extends ConsumerState<SalaryForm> {
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: _chooseDate,
-                  icon: const Icon(Icons.calendar_month_outlined),
+                  icon: const Icon(Icons.calendar_month_rounded),
                   label: Text(
                       'Effective from ${formatDate(_effectiveFrom.toIso8601String())}'),
                 ),

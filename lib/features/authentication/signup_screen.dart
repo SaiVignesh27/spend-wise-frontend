@@ -48,33 +48,66 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     }
   }
 
+  /// Pops back to the sign-in screen when it was pushed; otherwise goes there directly.
+  void _goBack(BuildContext context) {
+    if (Navigator.of(context).canPop()) {
+      context.pop();
+    } else {
+      context.go('/login');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final signingIn = ref.watch(authProvider).isSigningIn;
+    // On wide screens the bar sits on the light canvas, so its icon must be dark.
+    final wide = MediaQuery.sizeOf(context).width >= 900;
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.background, AppColors.indigoWash, AppColors.tealWash],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        foregroundColor: wide ? AppColors.ink : Colors.white,
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => _goBack(context),
         ),
-        child: Stack(
-          children: [
-            const Positioned(
-              top: -120,
-              right: -100,
-              child: _Glow(size: 320, color: AppColors.indigoLight, opacity: 0.22),
-            ),
-            const Positioned(
-              bottom: -160,
-              left: -110,
-              child: _Glow(size: 360, color: AppColors.teal, opacity: 0.18),
-            ),
-            SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
+      ),
+      body: _AuthBackground(
+        child: SafeArea(
+          bottom: false,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth >= 900) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight - 56),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1160),
+                        child: Row(
+                          children: [
+                            const Expanded(
+                              child: SwFadeIn(index: 0, child: _BrandPanel()),
+                            ),
+                            const SizedBox(width: 28),
+                            SizedBox(
+                              width: 440,
+                              child: SwFadeIn(index: 1, child: _card(signingIn)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return SingleChildScrollView(
                 padding: const EdgeInsets.only(bottom: 32),
                 child: Column(
                   children: [
@@ -94,9 +127,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     ),
                   ],
                 ),
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -110,7 +143,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
           boxShadow: [
             BoxShadow(
-              color: AppColors.indigo.withValues(alpha: 0.12),
+              color: AppColors.primary.withValues(alpha: 0.12),
               blurRadius: 40,
               offset: const Offset(0, 16),
             ),
@@ -122,16 +155,16 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Start tracking your money',
+                'Create your account',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: AppColors.navy,
+                      color: AppColors.ink,
                       fontWeight: FontWeight.w800,
                     ),
               ),
               const SizedBox(height: 8),
               const Text(
                 'Create a free account. You will be signed in right away.',
-                style: TextStyle(color: AppColors.mutedDark, height: 1.45),
+                style: TextStyle(color: AppColors.textSecondary, height: 1.45),
               ),
               const SizedBox(height: 24),
               TextFormField(
@@ -141,7 +174,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 autofillHints: const [AutofillHints.name],
                 decoration: const InputDecoration(
                   labelText: 'Full name',
-                  prefixIcon: Icon(Icons.person_outline),
+                  prefixIcon: Icon(Icons.person_outline_rounded),
                 ),
                 validator: (value) {
                   final name = value?.trim() ?? '';
@@ -150,7 +183,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
@@ -168,7 +201,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       : 'Enter a valid email address';
                 },
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _password,
                 obscureText: _obscurePassword,
@@ -186,21 +219,21 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         setState(() => _obscurePassword = !_obscurePassword),
                     icon: Icon(
                       _obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_off_rounded,
                     ),
                   ),
                 ),
                 validator: validatePasswordPolicy,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _confirmPassword,
                 obscureText: true,
                 textInputAction: TextInputAction.done,
                 decoration: const InputDecoration(
                   labelText: 'Confirm password',
-                  prefixIcon: Icon(Icons.lock_outline),
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
                 ),
                 validator: (value) =>
                     value == _password.text ? null : 'Passwords do not match',
@@ -210,38 +243,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 duration: const Duration(milliseconds: 220),
                 child: _errorMessage == null
                     ? const SizedBox.shrink(key: ValueKey('signup-no-error'))
-                    : Container(
+                    : _ErrorBanner(
                         key: const ValueKey('signup-error'),
-                        margin: const EdgeInsets.only(top: 14),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.danger.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.danger.withValues(alpha: 0.18),
-                          ),
-                        ),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.error_outline_rounded,
-                                  size: 19, color: AppColors.danger),
-                              const SizedBox(width: 9),
-                              Expanded(
-                                child: Text(
-                                  _errorMessage!,
-                                  style: const TextStyle(
-                                    color: AppColors.danger,
-                                    fontSize: 13,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        message: _errorMessage!,
                       ),
               ),
               const SizedBox(height: 24),
@@ -262,10 +266,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Center(
                 child: TextButton(
-                  onPressed: () => context.go('/login'),
+                  onPressed: () => _goBack(context),
                   child: const Text('Already have an account? Sign in'),
                 ),
               ),
@@ -275,7 +279,74 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       );
 }
 
-/// Full-width gradient header with the logo, matching the sign-in screen.
+/// Inline error, announced to screen readers when it appears.
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.dangerSoft,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.danger.withValues(alpha: 0.18)),
+        ),
+        child: Semantics(
+          liveRegion: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.error_outline_rounded, size: 19, color: AppColors.danger),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(color: AppColors.danger, fontSize: 13, height: 1.4),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Soft brand gradient with two blurred glows behind the content.
+class _AuthBackground extends StatelessWidget {
+  const _AuthBackground({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [AppColors.canvas, AppColors.primarySoft, AppColors.successSoft],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Stack(
+          children: [
+            const Positioned(
+              top: -120,
+              right: -100,
+              child: _Glow(size: 320, color: AppColors.primaryLight, opacity: 0.22),
+            ),
+            const Positioned(
+              bottom: -160,
+              left: -110,
+              child: _Glow(size: 360, color: AppColors.success, opacity: 0.18),
+            ),
+            child,
+          ],
+        ),
+      );
+}
+
+/// Full-width gradient header with the logo, used on phones. Sits under the transparent app bar.
 class _Header extends StatelessWidget {
   const _Header();
 
@@ -284,10 +355,10 @@ class _Header extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 76),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 76),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppColors.navy, AppColors.indigo, AppColors.teal],
+              colors: [AppColors.ink, AppColors.primary, AppColors.success],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -301,20 +372,7 @@ class _Header extends StatelessWidget {
               ),
               Row(
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-                    ),
-                    child: Image.asset(
-                      'SpendWise Symbol Logo.png',
-                      semanticLabel: 'SpendWise symbol',
-                    ),
-                  ),
+                  const _BrandMark(size: 52, onDark: true),
                   const SizedBox(width: 14),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,6 +402,88 @@ class _Header extends StatelessWidget {
       );
 }
 
+/// Wide-screen brand panel shown beside the sign-up card.
+class _BrandPanel extends StatelessWidget {
+  const _BrandPanel();
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 650),
+          padding: const EdgeInsets.all(42),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [AppColors.ink, AppColors.primary, AppColors.success],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Stack(
+            children: [
+              const Positioned(
+                top: -90,
+                right: -80,
+                child: _Glow(size: 300, color: Colors.white, opacity: 0.14),
+              ),
+              const Positioned(
+                bottom: -130,
+                left: -90,
+                child: _Glow(size: 320, color: AppColors.primaryLight, opacity: 0.3),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      _BrandMark(size: 48, onDark: true),
+                      SizedBox(width: 13),
+                      Text(
+                        'SpendWise',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 52),
+                  Text(
+                    'Your money,\nin clearer focus.',
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          height: 1.05,
+                        ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Free to start, calm to use. Track every expense from day one.',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 16,
+                      height: 1.55,
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  const Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      _FeaturePill(icon: Icons.receipt_long_rounded, label: 'Track expenses'),
+                      _FeaturePill(icon: Icons.savings_rounded, label: 'Plan budgets'),
+                      _FeaturePill(icon: Icons.insights_rounded, label: 'See trends'),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
 /// Primary call to action: brand gradient, pressed tint, dimmed while busy.
 class _GradientButton extends StatelessWidget {
   const _GradientButton({
@@ -363,13 +503,13 @@ class _GradientButton extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [AppColors.indigo, AppColors.indigoLight],
+              colors: [AppColors.primary, AppColors.primaryLight],
             ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               if (onPressed != null)
                 BoxShadow(
-                  color: AppColors.indigo.withValues(alpha: 0.32),
+                  color: AppColors.primary.withValues(alpha: 0.32),
                   blurRadius: 22,
                   offset: const Offset(0, 10),
                 ),
@@ -395,6 +535,33 @@ class _GradientButton extends StatelessWidget {
       );
 }
 
+/// Logo tile. On dark surfaces it is translucent; on light cards it is tinted.
+class _BrandMark extends StatelessWidget {
+  const _BrandMark({required this.size, this.onDark = false});
+
+  final double size;
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        padding: EdgeInsets.all(size * 0.14),
+        decoration: BoxDecoration(
+          color: onDark ? Colors.white.withValues(alpha: 0.16) : AppColors.primarySoft,
+          borderRadius: BorderRadius.circular(size * 0.3),
+          border: Border.all(
+            color: onDark ? Colors.white.withValues(alpha: 0.22) : AppColors.surface,
+          ),
+        ),
+        child: Image.asset(
+          'SpendWise Symbol Logo.png',
+          fit: BoxFit.contain,
+          semanticLabel: 'SpendWise symbol',
+        ),
+      );
+}
+
 /// Soft radial glow; decorative only, so it ignores pointers.
 class _Glow extends StatelessWidget {
   const _Glow({required this.size, required this.color, required this.opacity});
@@ -413,6 +580,38 @@ class _Glow extends StatelessWidget {
             ),
           ),
           child: SizedBox.square(dimension: size),
+        ),
+      );
+}
+
+class _FeaturePill extends StatelessWidget {
+  const _FeaturePill({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: Colors.white),
+            const SizedBox(width: 7),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       );
 }

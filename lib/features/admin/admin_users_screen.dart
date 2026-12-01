@@ -22,7 +22,10 @@ class AdminUsersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final users = ref.watch(adminUsersProvider);
     return users.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => ListView(
+        padding: const EdgeInsets.all(20),
+        children: const [SwSkeletonList(count: 5)],
+      ),
       error: (_, __) => SwLoadError(
           message: 'Could not load users.',
           onRetry: () => ref.invalidate(adminUsersProvider)),
@@ -30,81 +33,183 @@ class AdminUsersScreen extends ConsumerWidget {
         final availableRows = rows.where((row) {
           return '${(row as Map)['id']}' != excludeUserId;
         }).toList();
-        return ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text('User directory',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                ),
-                FilledButton.icon(
-                  onPressed: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    builder: (_) => const AdminCreateUserForm(),
-                  ),
-                  icon: const Icon(Icons.person_add_alt_1),
-                  label: const Text('Add user'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (availableRows.isEmpty)
-              const SwEmptyCard(message: 'No user accounts found.')
-            else
-              Card(
-                child: Column(
+        return RefreshIndicator(
+          onRefresh: () => ref.refresh(adminUsersProvider.future),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: [
+              SwFadeIn(
+                child: Row(
                   children: [
-                    for (final row in availableRows)
-                      ListTile(
-                        leading: CircleAvatar(
-                            child: Text('${(row as Map)['fullName'] ?? 'U'}'
-                                .substring(0, 1)
-                                .toUpperCase())),
-                        title: Text('${row['fullName'] ?? ''}'),
-                        subtitle: Text(
-                            '${row['email'] ?? ''} · ${row['status'] ?? 'ACTIVE'}'),
-                        trailing: PopupMenuButton<String>(
-                          tooltip: 'Account actions',
-                          onSelected: (action) {
-                            final user = Map<String, dynamic>.from(row);
-                            if (action == 'edit') {
-                              _editAdminUser(context, ref, user);
-                            } else {
-                              _changeAdminUserStatus(
-                                  context, ref, user, action);
-                            }
-                          },
-                          itemBuilder: (context) => [
-                            const PopupMenuItem(
-                              value: 'edit',
-                              child: Text('Edit details / reset password'),
-                            ),
-                            PopupMenuItem(
-                              value: row['status'] == 'INACTIVE'
-                                  ? 'ACTIVE'
-                                  : 'INACTIVE',
-                              child: Text(row['status'] == 'INACTIVE'
-                                  ? 'Reactivate user'
-                                  : 'Deactivate user'),
-                            ),
-                          ],
-                        ),
-                        onTap: () => openAdminAccount(
-                            context, Map<String, dynamic>.from(row)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('User directory',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.ink)),
+                          const SizedBox(height: 2),
+                          Text('${availableRows.length} accounts',
+                              style: const TextStyle(
+                                  color: AppColors.textMuted, fontSize: 13)),
+                        ],
                       ),
+                    ),
+                    FilledButton.icon(
+                      onPressed: () => showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        useSafeArea: true,
+                        builder: (_) => const AdminCreateUserForm(),
+                      ),
+                      icon: const Icon(Icons.person_add_alt_1_rounded),
+                      label: const Text('Add user'),
+                    ),
                   ],
                 ),
               ),
-          ],
+              const SizedBox(height: 16),
+              if (availableRows.isEmpty)
+                const SwEmptyCard(message: 'No user accounts found.')
+              else
+                for (var i = 0; i < availableRows.length; i++)
+                  SwFadeIn(
+                    index: i,
+                    child: _UserRow(
+                      row: Map<String, dynamic>.from(availableRows[i] as Map),
+                      onAction: (user, action) {
+                        if (action == 'edit') {
+                          _editAdminUser(context, ref, user);
+                        } else {
+                          _changeAdminUserStatus(context, ref, user, action);
+                        }
+                      },
+                      onTap: () => openAdminAccount(
+                          context, Map<String, dynamic>.from(availableRows[i] as Map)),
+                    ),
+                  ),
+            ],
+          ),
         );
       },
+    );
+  }
+}
+
+class _UserRow extends StatelessWidget {
+  const _UserRow({
+    required this.row,
+    required this.onAction,
+    required this.onTap,
+  });
+
+  final Map<String, dynamic> row;
+  final void Function(Map<String, dynamic> user, String action) onAction;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = row['status'] != 'INACTIVE';
+    final name = '${row['fullName'] ?? ''}'.trim();
+    final initial = name.isEmpty ? 'U' : name.characters.first.toUpperCase();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SwCard(
+        onTap: onTap,
+        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                gradient: AppColors.brandGradient,
+                shape: BoxShape.circle,
+              ),
+              child: Text(initial,
+                  style: const TextStyle(
+                      color: AppColors.surface,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name.isEmpty ? 'SpendWise user' : name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: AppColors.ink, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text('${row['email'] ?? ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: AppColors.textMuted, fontSize: 12)),
+                  const SizedBox(height: 8),
+                  _StatusChip(active: active),
+                ],
+              ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'Account actions',
+              onSelected: (action) =>
+                  onAction(Map<String, dynamic>.from(row), action),
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: Text('Edit details / reset password'),
+                ),
+                PopupMenuItem(
+                  value: active ? 'INACTIVE' : 'ACTIVE',
+                  child: Text(active ? 'Deactivate user' : 'Reactivate user'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.active});
+
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? AppColors.success : AppColors.textMuted;
+    final background = active ? AppColors.successSoft : AppColors.canvasAlt;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(active ? 'Active' : 'Inactive',
+              style: TextStyle(
+                  color: color, fontSize: 11, fontWeight: FontWeight.w700)),
+        ],
+      ),
     );
   }
 }
@@ -247,7 +352,7 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
                 const SizedBox(height: 8),
                 const Text(
                     'Update identity details or set a new password without the user\'s current password.',
-                    style: TextStyle(color: AppColors.muted)),
+                    style: TextStyle(color: AppColors.textMuted)),
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 12),
                   _AdminFormError(message: _errorMessage!),
@@ -258,7 +363,7 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
                     labelText: 'Full name',
-                    prefixIcon: Icon(Icons.person_outline),
+                    prefixIcon: Icon(Icons.person_outline_rounded),
                   ),
                   validator: (value) => value == null || value.trim().isEmpty
                       ? 'Enter a name'
@@ -270,7 +375,7 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
                     labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
+                    prefixIcon: Icon(Icons.email_rounded),
                   ),
                   validator: (value) => value == null ||
                           !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
@@ -285,7 +390,7 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
                   maxLength: 72,
                   decoration: const InputDecoration(
                     labelText: 'New password (optional)',
-                    prefixIcon: Icon(Icons.lock_reset_outlined),
+                    prefixIcon: Icon(Icons.lock_reset_rounded),
                   ),
                   validator: (value) => value == null || value.isEmpty
                       ? null
@@ -300,7 +405,7 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
                     'At least 6 characters, with uppercase, lowercase, a number, and a special character.',
-                    style: TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -309,7 +414,7 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
                   obscureText: true,
                   decoration: const InputDecoration(
                     labelText: 'Confirm new password',
-                    prefixIcon: Icon(Icons.lock_outline),
+                    prefixIcon: Icon(Icons.lock_outline_rounded),
                   ),
                   validator: (value) {
                     if (_newPassword.text.isEmpty) return null;
@@ -415,7 +520,7 @@ class _AdminCreateUserFormState extends ConsumerState<AdminCreateUserForm> {
                 const SizedBox(height: 8),
                 const Text(
                     'Choose a sign-in password and share it securely with the new user.',
-                    style: TextStyle(color: AppColors.muted)),
+                    style: TextStyle(color: AppColors.textMuted)),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _name,
@@ -447,7 +552,7 @@ class _AdminCreateUserFormState extends ConsumerState<AdminCreateUserForm> {
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
                     'Use at least 6 characters with uppercase, lowercase, a number, and a special character.',
-                    style: TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                   ),
                 ),
                 const SizedBox(height: 18),

@@ -33,15 +33,7 @@ const _paymentMethods = <(String, String)>[
 ];
 
 /// Accent colours cycled by category position, so each category keeps its colour.
-const _tints = <Color>[
-  AppColors.indigo,
-  AppColors.teal,
-  AppColors.amber,
-  Color(0xFFE11D48),
-  Color(0xFF0284C7),
-  Color(0xFF7C3AED),
-  Color(0xFF16A34A),
-];
+const _tints = AppColors.chart;
 
 Color _categoryColor(String category) {
   final index = expenseCategories.indexOf(category);
@@ -55,11 +47,12 @@ String _paymentPlatformLabel(String value) {
   return value.replaceAll('_', ' ');
 }
 
-String _labelFor(List<(String, String)> options, String value) =>
-    options.firstWhere((option) => option.$1 == value, orElse: () => options.first).$2;
+String _labelFor(List<(String, String)> options, String value) => options
+    .firstWhere((option) => option.$1 == value, orElse: () => options.first)
+    .$2;
 
 const _titleStyle = TextStyle(
-  color: AppColors.navy,
+  color: AppColors.ink,
   fontSize: 24,
   fontWeight: FontWeight.w800,
   letterSpacing: -0.4,
@@ -87,7 +80,7 @@ class ExpenseScreen extends ConsumerWidget {
           const Text('Select a user', style: _titleStyle),
           const SizedBox(height: 6),
           const Text('Choose an account to view and manage its expenses.',
-              style: TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: AppColors.textMuted)),
           const SizedBox(height: 16),
           AdminUserPicker(onSelected: onUserSelected ?? (_) {}),
         ],
@@ -110,81 +103,77 @@ class ExpenseScreen extends ConsumerWidget {
             ? ref.invalidate(adminUserExpensesProvider(userId))
             : ref.invalidate(expensesProvider),
       ),
-      data: (rows) => RefreshIndicator(
-        onRefresh: () => adminMode
-            ? ref.refresh(adminUserExpensesProvider(userId).future)
-            : ref.refresh(expensesProvider.future),
-        child: _ExpenseList(
-          rows: rows,
-          adminMode: adminMode,
-          adminUserId: adminMode ? userId : null,
-          adminUserName: adminMode ? userName : null,
-          header: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (adminMode) ...[
-                SwCard(
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: AppColors.indigoWash,
-                          borderRadius: BorderRadius.circular(14),
+      data: (rows) => Scaffold(
+        // Floating button sits at the thumb's reach, unlike a header button.
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => _openExpenseForm(
+            context,
+            adminMode: adminMode,
+            adminUserId: adminMode ? userId : null,
+            adminUserName: adminMode ? userName : null,
+          ),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Add expense'),
+        ),
+        body: RefreshIndicator(
+          onRefresh: () => adminMode
+              ? ref.refresh(adminUserExpensesProvider(userId).future)
+              : ref.refresh(expensesProvider.future),
+          child: _ExpenseList(
+            rows: rows,
+            adminMode: adminMode,
+            adminUserId: adminMode ? userId : null,
+            adminUserName: adminMode ? userName : null,
+            header: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (adminMode) ...[
+                  SwCard(
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySoft,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(Icons.person_outline_rounded,
+                              color: AppColors.primary),
                         ),
-                        child: const Icon(Icons.person_outline,
-                            color: AppColors.indigo),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(userName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: AppColors.navy,
-                                    fontWeight: FontWeight.w700)),
-                            Text('${adminUser?['email'] ?? ''}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: AppColors.muted, fontSize: 12.5)),
-                          ],
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(userName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      color: AppColors.ink,
+                                      fontWeight: FontWeight.w700)),
+                              Text('${adminUser?['email'] ?? ''}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      color: AppColors.textMuted,
+                                      fontSize: 12.5)),
+                            ],
+                          ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: onChangeUser,
-                        child: const Text('Change'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      adminMode ? 'Recent expenses' : 'Expenses',
-                      style: _titleStyle,
+                        TextButton(
+                          onPressed: onChangeUser,
+                          child: const Text('Change'),
+                        ),
+                      ],
                     ),
                   ),
-                  FilledButton.icon(
-                    onPressed: () => _openExpenseForm(
-                      context,
-                      adminMode: adminMode,
-                      adminUserId: adminMode ? userId : null,
-                      adminUserName: adminMode ? userName : null,
-                    ),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add expense'),
-                  ),
+                  const SizedBox(height: 12),
                 ],
-              ),
-            ],
+                SwSectionHeader(
+                    title: adminMode ? 'Recent expenses' : 'Expenses'),
+              ],
+            ),
           ),
         ),
       ),
@@ -289,7 +278,7 @@ class _ExpenseListState extends State<_ExpenseList> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     hintText: 'Search expenses',
-                    prefixIcon: const Icon(Icons.search),
+                    prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _search.text.isEmpty
                         ? null
                         : IconButton(
@@ -298,7 +287,7 @@ class _ExpenseListState extends State<_ExpenseList> {
                               _search.clear();
                               setState(() {});
                             },
-                            icon: const Icon(Icons.close),
+                            icon: const Icon(Icons.close_rounded),
                           ),
                   ),
                 ),
@@ -315,16 +304,16 @@ class _ExpenseListState extends State<_ExpenseList> {
                             label: Text(category == '*' ? 'All' : category),
                             selected: _category == category,
                             showCheckmark: false,
-                            selectedColor: AppColors.indigoWash,
+                            selectedColor: AppColors.primarySoft,
                             side: BorderSide(
                               color: _category == category
-                                  ? AppColors.indigo
+                                  ? AppColors.primary
                                   : AppColors.border,
                             ),
                             labelStyle: TextStyle(
                               color: _category == category
-                                  ? AppColors.indigo
-                                  : AppColors.mutedDark,
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
                             onSelected: (_) =>
@@ -340,7 +329,7 @@ class _ExpenseListState extends State<_ExpenseList> {
                     Expanded(
                       child: _FilterPill(
                         tooltip: 'Payment method',
-                        icon: Icons.payments_outlined,
+                        icon: Icons.payments_rounded,
                         label: _labelFor(_paymentMethods, _method),
                         active: _method != '*',
                         options: _paymentMethods,
@@ -354,7 +343,7 @@ class _ExpenseListState extends State<_ExpenseList> {
                     Expanded(
                       child: _FilterPill(
                         tooltip: 'UPI app',
-                        icon: Icons.account_balance_wallet_outlined,
+                        icon: Icons.account_balance_wallet_rounded,
                         label: _labelFor(_upiPlatformFilters, _platform),
                         active: _platform != '*',
                         options: _upiPlatformFilters,
@@ -378,13 +367,14 @@ class _ExpenseListState extends State<_ExpenseList> {
                 Expanded(
                   child: Text(
                     '${filtered.length} of ${widget.rows.length} ${widget.adminMode ? 'records' : 'transactions'}',
-                    style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                    style: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 13),
                   ),
                 ),
                 SwAnimatedMoney(
                   value: total,
                   style: const TextStyle(
-                      color: AppColors.navy,
+                      color: AppColors.ink,
                       fontSize: 18,
                       fontWeight: FontWeight.w800),
                 ),
@@ -398,17 +388,18 @@ class _ExpenseListState extends State<_ExpenseList> {
             sliver: SliverToBoxAdapter(
               child: SwEmptyCard(
                 icon: widget.rows.isEmpty
-                    ? Icons.receipt_long_outlined
-                    : Icons.filter_alt_off_outlined,
+                    ? Icons.receipt_long_rounded
+                    : Icons.filter_alt_off_rounded,
                 message: widget.rows.isEmpty
-                    ? 'No expenses yet. Tap Add expense to record your first one.'
+                    ? 'No expenses yet. Add one to get started.'
                     : 'No expenses match these filters.',
               ),
             ),
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+            // Bottom inset keeps the last row clear of the floating button.
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
             sliver: SliverList.builder(
               itemCount: entries.length,
               itemBuilder: (context, index) {
@@ -487,21 +478,22 @@ class _FilterPill extends StatelessWidget {
           for (final option in options)
             PopupMenuItem(value: option.$1, child: Text(option.$2)),
         ],
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
           height: 42,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: active ? AppColors.indigoWash : AppColors.surface,
+            color: active ? AppColors.primarySoft : AppColors.surface,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: active ? AppColors.indigo : AppColors.border,
+              color: active ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Row(
             children: [
               Icon(icon,
                   size: 16,
-                  color: active ? AppColors.indigo : AppColors.muted),
+                  color: active ? AppColors.primary : AppColors.textMuted),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -509,14 +501,14 @@ class _FilterPill extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: active ? AppColors.indigo : AppColors.mutedDark,
+                    color: active ? AppColors.primary : AppColors.textSecondary,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
                 ),
               ),
               const Icon(Icons.expand_more_rounded,
-                  size: 18, color: AppColors.muted),
+                  size: 18, color: AppColors.textMuted),
             ],
           ),
         ),
@@ -536,9 +528,10 @@ class _SummaryDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => _height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
+  Widget build(
+          BuildContext context, double shrinkOffset, bool overlapsContent) =>
       Container(
-        color: AppColors.background,
+        color: AppColors.canvas,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         alignment: Alignment.center,
         child: child,
@@ -556,12 +549,11 @@ class _DayHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
         child: Text(
-          label.toUpperCase(),
+          label,
           style: const TextStyle(
-            color: AppColors.muted,
-            fontSize: 12,
+            color: AppColors.textMuted,
+            fontSize: 13,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
           ),
         ),
       );
@@ -607,7 +599,7 @@ class _ExpenseTile extends ConsumerWidget {
                 color: tint.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(Icons.receipt_long_outlined, color: tint),
+              child: Icon(Icons.receipt_long_rounded, color: tint),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -619,7 +611,7 @@ class _ExpenseTile extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        color: AppColors.navy,
+                        color: AppColors.ink,
                         fontSize: 15,
                         fontWeight: FontWeight.w700),
                   ),
@@ -628,21 +620,24 @@ class _ExpenseTile extends ConsumerWidget {
                     '$category · ${formatDate(expense['expenseDateTime'])}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12.5),
+                    style: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 12.5),
                   ),
                   const SizedBox(height: 1),
                   Text(
                     payment,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12.5),
+                    style: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 12.5),
                   ),
                   if (adminMode)
                     Text(
                       'For ${expense['userFullName'] ?? 'Unknown user'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                      style: const TextStyle(
+                          color: AppColors.textMuted, fontSize: 12),
                     ),
                 ],
               ),
@@ -651,13 +646,14 @@ class _ExpenseTile extends ConsumerWidget {
             Text(
               formatMoney(expense['amount']),
               style: const TextStyle(
-                  color: AppColors.navy,
+                  color: AppColors.ink,
                   fontSize: 15,
                   fontWeight: FontWeight.w800),
             ),
             PopupMenuButton<String>(
               tooltip: 'Expense actions',
-              icon: const Icon(Icons.more_vert, color: AppColors.muted),
+              icon: const Icon(Icons.more_vert_rounded,
+                  color: AppColors.textMuted),
               onSelected: (action) {
                 if (action == 'edit') _edit(context);
                 if (action == 'delete') _delete(context, ref);
@@ -918,7 +914,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
         decoration: const BoxDecoration(
-          color: AppColors.background,
+          color: AppColors.canvas,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(
@@ -954,7 +950,8 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
                                 widget.adminUserName != null)
                               Text('For ${widget.adminUserName}',
                                   style: const TextStyle(
-                                      color: AppColors.muted, fontSize: 13)),
+                                      color: AppColors.textMuted,
+                                      fontSize: 13)),
                           ],
                         ),
                       ),
@@ -979,14 +976,14 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             style: const TextStyle(
-                                color: AppColors.navy,
+                                color: AppColors.ink,
                                 fontSize: 34,
                                 fontWeight: FontWeight.w800),
                             decoration: const InputDecoration(
                               labelText: 'Amount',
                               prefixText: '₹ ',
                               prefixStyle: TextStyle(
-                                  color: AppColors.navy,
+                                  color: AppColors.ink,
                                   fontSize: 34,
                                   fontWeight: FontWeight.w800),
                               border: InputBorder.none,
@@ -1036,7 +1033,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
                               _pill(
                                 label: method.replaceAll('_', ' '),
                                 selected: _paymentMethod == method,
-                                color: AppColors.indigo,
+                                color: AppColors.primary,
                                 onTap: () => setState(() {
                                   _paymentMethod = method;
                                   if (_paymentMethod != 'UPI') {
@@ -1065,11 +1062,11 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
                                       _pill(
                                         label: option.$2,
                                         selected: field.value == option.$1,
-                                        color: AppColors.teal,
+                                        color: AppColors.success,
                                         onTap: () {
                                           field.didChange(option.$1);
-                                          setState(
-                                              () => _paymentPlatform = option.$1);
+                                          setState(() =>
+                                              _paymentPlatform = option.$1);
                                         },
                                       ),
                                   ],
@@ -1101,15 +1098,15 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
                               horizontal: 16, vertical: 14),
                           child: Row(
                             children: [
-                              const Icon(Icons.calendar_today_outlined,
-                                  size: 20, color: AppColors.indigo),
+                              const Icon(Icons.calendar_today_rounded,
+                                  size: 20, color: AppColors.primary),
                               const SizedBox(width: 12),
                               const Text('Date',
-                                  style: TextStyle(color: AppColors.muted)),
+                                  style: TextStyle(color: AppColors.textMuted)),
                               const Spacer(),
                               Text(formatDate(_date.toIso8601String()),
                                   style: const TextStyle(
-                                      color: AppColors.navy,
+                                      color: AppColors.ink,
                                       fontWeight: FontWeight.w700)),
                             ],
                           ),
@@ -1132,7 +1129,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
                       minimumSize: const Size.fromHeight(56),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18)),
-                      textStyle: const TextStyle(
+                      textStyle: const TextStyle(fontFamily: 'Roboto', 
                           fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                     onPressed: _saving ? null : _save,
@@ -1167,7 +1164,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
         backgroundColor: AppColors.surface,
         side: BorderSide(color: selected ? color : AppColors.border),
         labelStyle: TextStyle(
-          color: selected ? color : AppColors.mutedDark,
+          color: selected ? color : AppColors.textSecondary,
           fontWeight: FontWeight.w600,
         ),
       );
@@ -1183,7 +1180,7 @@ class _SectionLabel extends StatelessWidget {
         child: Text(
           text.toUpperCase(),
           style: const TextStyle(
-            color: AppColors.muted,
+            color: AppColors.textMuted,
             fontSize: 12,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,

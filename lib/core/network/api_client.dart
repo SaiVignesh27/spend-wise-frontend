@@ -27,13 +27,9 @@ class ApiClient {
         handler.next(options);
       },
       onError: (error, handler) async {
+        // A 401 on a retried request means this endpoint refused a fresh token. The session is still valid,
+        // so only the failing screen shows an error; signing out is reserved for a failed refresh below.
         final request = error.requestOptions;
-        if (error.response?.statusCode == 401 &&
-            request.extra['retried'] == true &&
-            !request.path.endsWith('/auth/refresh')) {
-          await clearTokens();
-          onAuthenticationExpired?.call();
-        }
         if (error.response?.statusCode != 401 ||
             request.extra['retried'] == true ||
             request.path.endsWith('/auth/login') ||
@@ -42,28 +38,38 @@ class ApiClient {
           return;
         }
 
+        // Only the refresh itself may end the session. Its failure is the one sign-out path.
+        final String? accessToken;
         try {
-          final accessToken = await _refreshAccessToken();
-          if (accessToken == null) {
-            await clearTokens();
-            onAuthenticationExpired?.call();
-            handler.next(error);
-            return;
-          }
-          request
-            ..headers['Authorization'] = 'Bearer $accessToken'
-            ..extra['retried'] = true;
-          handler.resolve(await _dio.fetch<dynamic>(request));
+          accessToken = await _refreshAccessToken();
         } on DioException catch (refreshError) {
           if (refreshError.response?.statusCode == 401) {
             await clearTokens();
             onAuthenticationExpired?.call();
           }
           handler.next(error);
+          return;
         } on FormatException {
           await clearTokens();
           onAuthenticationExpired?.call();
           handler.next(error);
+          return;
+        }
+        if (accessToken == null) {
+          await clearTokens();
+          onAuthenticationExpired?.call();
+          handler.next(error);
+          return;
+        }
+
+        request
+          ..headers['Authorization'] = 'Bearer $accessToken'
+          ..extra['retried'] = true;
+        try {
+          handler.resolve(await _dio.fetch<dynamic>(request));
+        } on DioException catch (retryError) {
+          // The endpoint refused a fresh token: report it to this request only.
+          handler.next(retryError);
         }
       },
     ));

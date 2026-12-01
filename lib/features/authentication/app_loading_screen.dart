@@ -12,7 +12,7 @@ class AppLoadingScreen extends StatelessWidget {
         body: DecoratedBox(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppColors.navy, AppColors.indigo, AppColors.teal],
+              colors: [AppColors.ink, AppColors.primary, AppColors.success],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -27,7 +27,7 @@ class AppLoadingScreen extends StatelessWidget {
               const Positioned(
                 bottom: -160,
                 left: -110,
-                child: _Glow(size: 380, color: AppColors.indigoLight, opacity: 0.3),
+                child: _Glow(size: 380, color: AppColors.primaryLight, opacity: 0.3),
               ),
               Center(
                 child: Column(
@@ -45,11 +45,11 @@ class AppLoadingScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 28),
-                    const SwFadeIn(
+                    SwFadeIn(
                       index: 1,
                       child: Column(
                         children: [
-                          Text(
+                          const Text(
                             'Your finances, in focus.',
                             style: TextStyle(
                               color: Colors.white,
@@ -58,11 +58,11 @@ class AppLoadingScreen extends StatelessWidget {
                               letterSpacing: -0.5,
                             ),
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text(
                             'A clearer view of your money',
                             style: TextStyle(
-                              color: Color(0xCCFFFFFF),
+                              color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 14,
                             ),
                           ),
@@ -70,15 +70,15 @@ class AppLoadingScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 30),
-                    const SwFadeIn(
+                    SwFadeIn(
                       index: 2,
                       child: SizedBox(
                         width: 116,
                         child: ClipRRect(
-                          borderRadius: BorderRadius.all(Radius.circular(20)),
+                          borderRadius: const BorderRadius.all(Radius.circular(20)),
                           child: LinearProgressIndicator(
                             minHeight: 3,
-                            backgroundColor: Color(0x40FFFFFF),
+                            backgroundColor: Colors.white.withValues(alpha: 0.25),
                             color: Colors.white,
                           ),
                         ),
@@ -101,11 +101,11 @@ class _LogoTile extends StatelessWidget {
         width: 280,
         height: 140,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: AppColors.navy.withValues(alpha: 0.25),
+              color: AppColors.ink.withValues(alpha: 0.25),
               blurRadius: 36,
               offset: const Offset(0, 18),
             ),

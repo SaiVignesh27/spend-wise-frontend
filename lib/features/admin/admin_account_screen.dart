@@ -26,7 +26,7 @@ class AdminAccountScreen extends ConsumerWidget {
     final provider = adminAccountOverviewProvider(userId);
     final overview = ref.watch(provider);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.canvas,
       appBar: AppBar(title: Text('${user['fullName'] ?? 'Account'}')),
       body: overview.when(
         loading: () => ListView(
@@ -79,7 +79,7 @@ class AdminAccountScreen extends ConsumerWidget {
                             'Expenses',
                             ExpenseScreen(adminMode: true, adminUser: user),
                           ),
-                          icon: const Icon(Icons.receipt_long_outlined),
+                          icon: const Icon(Icons.receipt_long_rounded),
                           label: const Text('All expenses'),
                         ),
                       ),
@@ -91,7 +91,7 @@ class AdminAccountScreen extends ConsumerWidget {
                             'Insights',
                             AnalyticsScreen(adminMode: true, adminUser: user),
                           ),
-                          icon: const Icon(Icons.insights_outlined),
+                          icon: const Icon(Icons.insights_rounded),
                           label: const Text('Insights'),
                         ),
                       ),
@@ -104,7 +104,7 @@ class AdminAccountScreen extends ConsumerWidget {
                 if (budgets.isEmpty)
                   const SwEmptyCard(
                     message: 'No budgets are set for this month.',
-                    icon: Icons.savings_outlined,
+                    icon: Icons.savings_rounded,
                   ),
                 for (var i = 0; i < budgets.length; i++)
                   Padding(
@@ -120,7 +120,7 @@ class AdminAccountScreen extends ConsumerWidget {
                 if (expenses.isEmpty)
                   const SwEmptyCard(
                     message: 'No expenses recorded yet.',
-                    icon: Icons.receipt_long_outlined,
+                    icon: Icons.receipt_long_rounded,
                   )
                 else
                   SwCard(
@@ -166,7 +166,7 @@ class _ProfileCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.navy, AppColors.indigo],
+          colors: [AppColors.ink, AppColors.primary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -177,12 +177,19 @@ class _ProfileCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: Colors.white.withValues(alpha: 0.18),
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  gradient: AppColors.brandGradient,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: AppColors.surface.withValues(alpha: 0.4), width: 2),
+                ),
                 child: Text(initial,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         fontSize: 20,
                         fontWeight: FontWeight.w800)),
               ),
@@ -195,7 +202,7 @@ class _ProfileCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.surface,
                             fontSize: 18,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),
@@ -203,7 +210,7 @@ class _ProfileCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.78))),
+                            color: AppColors.surface.withValues(alpha: 0.78))),
                   ],
                 ),
               ),
@@ -215,14 +222,14 @@ class _ProfileCard extends StatelessWidget {
             runSpacing: 8,
             children: [
               _HeaderChip(
-                  icon: Icons.verified_user_outlined,
+                  icon: Icons.verified_user_rounded,
                   label: '${account['status'] ?? 'ACTIVE'}'),
               _HeaderChip(
-                  icon: Icons.badge_outlined,
+                  icon: Icons.badge_rounded,
                   label: '${account['role'] ?? 'USER'}'),
               if (account['createdAt'] != null)
                 _HeaderChip(
-                    icon: Icons.calendar_month_outlined,
+                    icon: Icons.calendar_month_rounded,
                     label: 'Joined ${formatDate(account['createdAt'])}'),
             ],
           ),
@@ -242,17 +249,17 @@ class _HeaderChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.14),
+          color: AppColors.surface.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: Colors.white),
+            Icon(icon, size: 14, color: AppColors.surface),
             const SizedBox(width: 6),
             Text(label,
                 style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontSize: 12,
                     fontWeight: FontWeight.w600)),
           ],
@@ -281,12 +288,12 @@ class _SpendHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Spent this month · from ${formatDate(month)}',
-              style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
           const SizedBox(height: 6),
           SwAnimatedMoney(
             value: spend,
             style: const TextStyle(
-                color: AppColors.navy, fontSize: 34, fontWeight: FontWeight.w800),
+                color: AppColors.ink, fontSize: 34, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 16),
           _AnimatedBar(value: ratio, color: color),
@@ -295,7 +302,7 @@ class _SpendHero extends StatelessWidget {
             budget > 0
                 ? '${(ratio * 100).round()}% of ${formatMoney(budget)} monthly budget'
                 : 'No monthly budget set',
-            style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
         ],
       ),
@@ -328,11 +335,11 @@ class _BudgetRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            color: AppColors.navy, fontWeight: FontWeight.w800)),
+                            color: AppColors.ink, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 2),
                     Text(category,
                         style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12)),
+                            color: AppColors.textMuted, fontSize: 12)),
                   ],
                 ),
               ),
@@ -345,7 +352,7 @@ class _BudgetRow extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '${formatMoney(budget['spent'])} of ${formatMoney(budget['amount'])}',
-            style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
         ],
       ),
@@ -371,7 +378,7 @@ class _ExpenseRow extends StatelessWidget {
       subtitle: Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(formatMoney(expense['amount']),
           style: const TextStyle(
-              color: AppColors.navy, fontWeight: FontWeight.w800)),
+              color: AppColors.ink, fontWeight: FontWeight.w800)),
     );
   }
 }
@@ -393,7 +400,7 @@ class _AnimatedBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: animated,
             minHeight: 10,
-            backgroundColor: AppColors.backgroundAlt,
+            backgroundColor: AppColors.canvasAlt,
             color: color,
           ),
         ),
@@ -402,8 +409,8 @@ class _AnimatedBar extends StatelessWidget {
 
 Color _budgetColor(double ratio) {
   if (ratio >= 1) return AppColors.danger;
-  if (ratio >= 0.8) return AppColors.amber;
-  return AppColors.teal;
+  if (ratio >= 0.8) return AppColors.warning;
+  return AppColors.success;
 }
 
 List<Map<String, dynamic>> _maps(dynamic value) {

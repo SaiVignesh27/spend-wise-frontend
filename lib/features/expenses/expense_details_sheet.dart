@@ -34,8 +34,8 @@ class ExpenseDetailsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final platform = expense['paymentPlatform'] as String?;
-    final method = '${expense['paymentMethod'] ?? 'Not specified'}'
-        .replaceAll('_', ' ');
+    final method =
+        '${expense['paymentMethod'] ?? 'Not specified'}'.replaceAll('_', ' ');
     final payment = platform == null || platform.isEmpty
         ? method
         : '$method · ${platform.replaceAll('_', ' ')}';
@@ -45,99 +45,109 @@ class ExpenseDetailsSheet extends StatelessWidget {
         maxHeight: MediaQuery.sizeOf(context).height * 0.88,
       ),
       decoration: const BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.canvas,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-              20, 10, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 10),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ),
-              const SizedBox(height: 16),
-              _Hero(
-                item: '${expense['item'] ?? 'Expense'}',
-                amount: expense['amount'],
-                onClose: () => Navigator.pop(context),
-              ),
-              const SizedBox(height: 16),
-              SwCard(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+            ),
+            // Scrolls only the details; the edit action stays pinned for one-handed use.
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _DetailRow(
-                      icon: Icons.category_outlined,
-                      label: 'Category',
-                      value: '${expense['category'] ?? 'Other'}',
+                    _Hero(
+                      item: '${expense['item'] ?? 'Expense'}',
+                      amount: expense['amount'],
+                      onClose: () => Navigator.pop(context),
                     ),
-                    const Divider(height: 1, indent: 50),
-                    _DetailRow(
-                      icon: Icons.calendar_month_outlined,
-                      label: 'Date',
-                      value: formatDate(expense['expenseDateTime']),
+                    const SizedBox(height: 16),
+                    SwCard(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(
+                        children: [
+                          _DetailRow(
+                            icon: Icons.category_rounded,
+                            label: 'Category',
+                            value: '${expense['category'] ?? 'Other'}',
+                          ),
+                          const Divider(height: 1, indent: 50),
+                          _DetailRow(
+                            icon: Icons.calendar_month_rounded,
+                            label: 'Date',
+                            value: formatDate(expense['expenseDateTime']),
+                          ),
+                          const Divider(height: 1, indent: 50),
+                          _DetailRow(
+                            icon: Icons.payments_rounded,
+                            label: 'Payment method',
+                            value: payment,
+                          ),
+                          if (_hasValue(expense['transactionId'])) ...[
+                            const Divider(height: 1, indent: 50),
+                            _DetailRow(
+                              icon: Icons.tag_rounded,
+                              label: 'Transaction reference',
+                              value: '${expense['transactionId']}',
+                            ),
+                          ],
+                          if (_hasValue(expense['notes'])) ...[
+                            const Divider(height: 1, indent: 50),
+                            _DetailRow(
+                              icon: Icons.notes_rounded,
+                              label: 'Notes',
+                              value: '${expense['notes']}',
+                            ),
+                          ],
+                          if (_hasValue(expense['userFullName'])) ...[
+                            const Divider(height: 1, indent: 50),
+                            _DetailRow(
+                              icon: Icons.person_outline_rounded,
+                              label: 'Account',
+                              value:
+                                  '${expense['userFullName']} · ${expense['userEmail'] ?? ''}',
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                    const Divider(height: 1, indent: 50),
-                    _DetailRow(
-                      icon: Icons.payments_outlined,
-                      label: 'Payment method',
-                      value: payment,
-                    ),
-                    if (_hasValue(expense['transactionId'])) ...[
-                      const Divider(height: 1, indent: 50),
-                      _DetailRow(
-                        icon: Icons.tag_outlined,
-                        label: 'Transaction reference',
-                        value: '${expense['transactionId']}',
-                      ),
-                    ],
-                    if (_hasValue(expense['notes'])) ...[
-                      const Divider(height: 1, indent: 50),
-                      _DetailRow(
-                        icon: Icons.notes_rounded,
-                        label: 'Notes',
-                        value: '${expense['notes']}',
-                      ),
-                    ],
-                    if (_hasValue(expense['userFullName'])) ...[
-                      const Divider(height: 1, indent: 50),
-                      _DetailRow(
-                        icon: Icons.person_outline_rounded,
-                        label: 'Account',
-                        value:
-                            '${expense['userFullName']} · ${expense['userEmail'] ?? ''}',
-                      ),
-                    ],
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
-              FilledButton.icon(
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+              child: FilledButton.icon(
                 onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined),
+                icon: const Icon(Icons.edit_rounded),
                 label: const Text('Edit expense'),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(56),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  textStyle:
-                      const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  textStyle: const TextStyle(fontFamily: 'Roboto', 
+                      fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -149,7 +159,8 @@ class ExpenseDetailsSheet extends StatelessWidget {
 
 /// Gradient hero with the item name and the amount, which counts up on open.
 class _Hero extends StatelessWidget {
-  const _Hero({required this.item, required this.amount, required this.onClose});
+  const _Hero(
+      {required this.item, required this.amount, required this.onClose});
 
   final String item;
   final Object? amount;
@@ -157,17 +168,13 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 16, 8, 22),
+        padding: const EdgeInsets.fromLTRB(20, 12, 8, 22),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppColors.indigo, AppColors.indigoLight],
-          ),
+          gradient: AppColors.brandGradient,
           boxShadow: [
             BoxShadow(
-              color: AppColors.indigo.withValues(alpha: 0.25),
+              color: AppColors.primary.withValues(alpha: 0.25),
               blurRadius: 24,
               offset: const Offset(0, 10),
             ),
@@ -229,14 +236,14 @@ class _DetailRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: AppColors.muted),
+            Icon(icon, size: 20, color: AppColors.textMuted),
             const SizedBox(width: 14),
             SizedBox(
               width: 112,
               child: Text(
                 label,
                 style: const TextStyle(
-                  color: AppColors.muted,
+                  color: AppColors.textMuted,
                   fontSize: 13,
                 ),
               ),
@@ -247,7 +254,7 @@ class _DetailRow extends StatelessWidget {
                 value,
                 textAlign: TextAlign.end,
                 style: const TextStyle(
-                  color: AppColors.navy,
+                  color: AppColors.ink,
                   fontWeight: FontWeight.w600,
                 ),
               ),

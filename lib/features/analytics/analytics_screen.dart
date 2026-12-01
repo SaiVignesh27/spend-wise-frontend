@@ -11,15 +11,7 @@ import '../../core/widgets/app_dropdown_field.dart';
 import '../../core/widgets/sw_ui.dart';
 import '../home/admin_user_picker.dart';
 
-const _chartColors = [
-  AppColors.indigo,
-  AppColors.teal,
-  Color(0xFFF59E0B),
-  Color(0xFFEC4899),
-  Color(0xFF8B5CF6),
-  Color(0xFF0EA5E9),
-  Color(0xFF84CC16),
-];
+const _pagePadding = EdgeInsets.fromLTRB(20, 20, 20, 32);
 
 class AnalyticsScreen extends ConsumerStatefulWidget {
   const AnalyticsScreen({
@@ -63,16 +55,16 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
   Widget build(BuildContext context) {
     if (widget.adminMode && widget.adminUser == null) {
       return ListView(
-        padding: const EdgeInsets.all(20),
+        padding: _pagePadding,
         children: [
           Text('Select a user',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: AppColors.navy,
+                    color: AppColors.ink,
                     fontWeight: FontWeight.w800,
                   )),
           const SizedBox(height: 6),
           const Text('Choose an account to view its spending insights.',
-              style: TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: AppColors.textMuted)),
           const SizedBox(height: 16),
           AdminUserPicker(onSelected: widget.onUserSelected ?? (_) {}),
         ],
@@ -87,7 +79,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
         : ref.watch(analyticsProvider((method, platform)));
     return analytics.when(
       loading: () => ListView(
-        padding: const EdgeInsets.all(20),
+        padding: _pagePadding,
         children: const [SwSkeletonList(count: 3)],
       ),
       error: (_, __) => _LoadError(
@@ -107,13 +99,14 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
           0,
           (sum, category) => sum + _num(category['amount']),
         );
+        const colors = AppColors.chart;
         final rows = [
           for (var index = 0; index < ranked.length && index < 6; index++)
             _CategoryRow(
               name: '${ranked[index]['category'] ?? 'Other'}',
               amount: _num(ranked[index]['amount']),
               share: total == 0 ? 0 : _num(ranked[index]['amount']) / total,
-              color: _chartColors[index % _chartColors.length],
+              color: colors[index % colors.length],
             ),
         ];
         final series = _LineSeries.from(monthly);
@@ -121,14 +114,14 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
         return RefreshIndicator(
           onRefresh: () => _refresh(ref, userId, method, platform),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            padding: _pagePadding,
             children: [
               Text(
                   widget.adminMode
                       ? 'User spending insights'
                       : 'Spending insights',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: AppColors.navy,
+                        color: AppColors.ink,
                         fontWeight: FontWeight.w800,
                       )),
               const SizedBox(height: 6),
@@ -136,14 +129,15 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                   widget.adminMode
                       ? 'Spending trends and categories for this account.'
                       : 'Understand your trends and top categories.',
-                  style: const TextStyle(color: AppColors.muted)),
+                  style: const TextStyle(color: AppColors.textMuted)),
               if (widget.adminMode) ...[
                 const SizedBox(height: 14),
                 SwCard(
                   padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
                   child: Row(
                     children: [
-                      const Icon(Icons.person_outline, color: AppColors.indigo),
+                      const Icon(Icons.person_outline_rounded,
+                          color: AppColors.primary),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -154,12 +148,12 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.navy)),
+                                    color: AppColors.ink)),
                             Text('${widget.adminUser?['email'] ?? ''}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                    color: AppColors.muted, fontSize: 12)),
+                                    color: AppColors.textMuted, fontSize: 12)),
                           ],
                         ),
                       ),
@@ -230,7 +224,9 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       SizedBox(
                         height: 220,
                         child: series.points.isEmpty
-                            ? const Center(child: Text('Not enough data yet.'))
+                            ? const Center(
+                                child: Text('Not enough data yet.',
+                                    style: TextStyle(color: AppColors.textMuted)))
                             : Semantics(
                                 label:
                                     'Monthly spending: ${series.points.map((point) => '${point.label}, ${formatMoney(point.amount)}').join(', ')}',
@@ -256,13 +252,13 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       if (rows.isEmpty)
                         const SwEmptyCard(
                           message: 'No spending recorded this month.',
-                          icon: Icons.pie_chart_outline,
+                          icon: Icons.pie_chart_outline_rounded,
                         )
                       else ...[
                         Text(
                           'Top categories · ${formatMoney(total)} total',
                           style: const TextStyle(
-                              color: AppColors.muted, fontSize: 13),
+                              color: AppColors.textMuted, fontSize: 13),
                         ),
                         const SizedBox(height: 8),
                         for (final row in rows) _CategoryBar(row: row),
@@ -270,8 +266,8 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
                             child: Text(
-                              '+ ${ranked.length - 6} more categories',
-                              style: const TextStyle(color: AppColors.muted),
+                              '+ ${ranked.length - 6} more',
+                              style: const TextStyle(color: AppColors.textMuted),
                             ),
                           ),
                       ],
@@ -320,45 +316,44 @@ class _TotalHero extends StatelessWidget {
   final _CategoryRow? topCategory;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(20),
+  Widget build(BuildContext context) => DecoratedBox(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.indigo, AppColors.indigoLight],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: AppColors.brandGradient,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.indigo.withValues(alpha: 0.25),
+              color: AppColors.primary.withValues(alpha: 0.25),
               blurRadius: 24,
               offset: const Offset(0, 10),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('This month',
-                style: TextStyle(
-                    color: Colors.white70, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            SwAnimatedMoney(
-              value: total,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              topCategory == null
-                  ? 'No spending yet'
-                  : 'Top: ${topCategory!.name} · ${(topCategory!.share * 100).round()}%',
-              style: const TextStyle(color: Colors.white70),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('This month',
+                  style: TextStyle(
+                      color: AppColors.surface.withValues(alpha: 0.8),
+                      fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              SwAnimatedMoney(
+                value: total,
+                style: const TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                topCategory == null
+                    ? 'No spending yet'
+                    : 'Top: ${topCategory!.name} · ${(topCategory!.share * 100).round()}%',
+                style: TextStyle(color: AppColors.surface.withValues(alpha: 0.8)),
+              ),
+            ],
+          ),
         ),
       );
 }
@@ -388,6 +383,7 @@ class _LineSeries {
   final int labelStep;
 
   factory _LineSeries.from(List<Map<String, dynamic>> months) {
+    // Month strings are 'yyyy-MM'; parse as the first day of that month.
     final points = [
       for (final month in months)
         _MonthPoint(
@@ -442,18 +438,16 @@ class _SpendingLineChart extends StatelessWidget {
       borderData: FlBorderData(show: false),
       lineTouchData: LineTouchData(
         touchTooltipData: LineTouchTooltipData(
-          getTooltipColor: (_) => AppColors.navy,
+          getTooltipColor: (_) => AppColors.ink,
           getTooltipItems: (touched) => [
             for (final spot in touched)
-              _tooltipItem(
-                  points[spot.x.round().clamp(0, lastIndex)], spot.y),
+              _tooltipItem(points[spot.x.round().clamp(0, lastIndex)], spot.y),
           ],
         ),
       ),
       titlesData: FlTitlesData(
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles:
-            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         leftTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
@@ -461,7 +455,7 @@ class _SpendingLineChart extends StatelessWidget {
             interval: series.maxY / 4,
             getTitlesWidget: (value, meta) => Text(
               _compactMoney(value),
-              style: const TextStyle(fontSize: 10, color: AppColors.muted),
+              style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
             ),
           ),
         ),
@@ -482,7 +476,7 @@ class _SpendingLineChart extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   date == null ? '' : DateFormat('MMM').format(date),
-                  style: const TextStyle(fontSize: 10, color: AppColors.muted),
+                  style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
                 ),
               );
             },
@@ -494,13 +488,19 @@ class _SpendingLineChart extends StatelessWidget {
           spots: series.spots,
           isCurved: true,
           curveSmoothness: 0.25,
-          color: AppColors.indigo,
+          color: AppColors.primary,
           barWidth: 3,
           isStrokeCapRound: true,
           // Dot only on the latest month; the line itself carries the trend.
           dotData: FlDotData(
             show: true,
             checkToShowDot: (spot, _) => spot.x == lastX,
+            getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
+              radius: 4.5,
+              color: AppColors.primary,
+              strokeWidth: 2.5,
+              strokeColor: AppColors.surface,
+            ),
           ),
           belowBarData: BarAreaData(
             show: true,
@@ -508,8 +508,8 @@ class _SpendingLineChart extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColors.indigo.withValues(alpha: 0.28),
-                AppColors.indigo.withValues(alpha: 0),
+                AppColors.primary.withValues(alpha: 0.28),
+                AppColors.primary.withValues(alpha: 0),
               ],
             ),
           ),
@@ -522,7 +522,7 @@ class _SpendingLineChart extends StatelessWidget {
       LineTooltipItem(
         '${point.label}\n${formatMoney(amount)}',
         const TextStyle(
-            color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+            color: AppColors.surface, fontSize: 12, fontWeight: FontWeight.w700),
       );
 }
 
@@ -572,7 +572,8 @@ class _CategoryBar extends StatelessWidget {
                 width: 38,
                 child: Text('${(row.share * 100).round()}%',
                     textAlign: TextAlign.end,
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                    style: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 12)),
               ),
             ],
           ),
@@ -586,7 +587,7 @@ class _CategoryBar extends StatelessWidget {
               builder: (context, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: 7,
-                backgroundColor: AppColors.backgroundAlt,
+                backgroundColor: AppColors.canvasAlt,
                 color: row.color,
               ),
             ),
@@ -613,7 +614,7 @@ class _AnalyticsFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppDropdownField<String>(
         label: label,
-        icon: Icons.filter_list,
+        icon: Icons.filter_list_rounded,
         value: value,
         items: [
           for (final option in options)
@@ -637,17 +638,17 @@ class _LoadError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off_outlined,
-                  size: 42, color: AppColors.muted),
+              const Icon(Icons.cloud_off_rounded,
+                  size: 42, color: AppColors.textMuted),
               const SizedBox(height: 12),
               Text(message,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      color: AppColors.navy, fontWeight: FontWeight.w600)),
+                      color: AppColors.ink, fontWeight: FontWeight.w600)),
               const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(Icons.refresh_rounded),
                 label: const Text('Retry'),
               ),
             ],
