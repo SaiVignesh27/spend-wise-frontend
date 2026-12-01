@@ -315,15 +315,8 @@ class _TotalHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: BoxDecoration(
-          gradient: AppColors.brandGradient,
+          color: AppColors.primary,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.25),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-          ],
         ),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -505,7 +498,7 @@ class _SpendingLineChart extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColors.primary.withValues(alpha: 0.28),
+                AppColors.primary.withValues(alpha: 0.12),
                 AppColors.primary.withValues(alpha: 0),
               ],
             ),

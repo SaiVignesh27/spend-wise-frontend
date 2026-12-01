@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_wise/core/utils/formatters.dart';
+import 'package:vekivo/core/utils/formatters.dart';
 
 void main() {
   test('parseNumber reads numbers, numeric strings and falls back to 0', () {

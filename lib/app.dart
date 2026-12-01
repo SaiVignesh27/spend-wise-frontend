@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
-class SpendWiseApp extends ConsumerWidget {
-  const SpendWiseApp({super.key});
+class VekivoApp extends ConsumerWidget {
+  const VekivoApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
-      title: 'SpendWise',
+      title: 'VEKIVO',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: router,

@@ -42,7 +42,7 @@ String apiError(Object error) {
       }
     }
     if (error.response == null) {
-      return 'Could not reach SpendWise. Check your connection and try again.';
+      return 'Could not reach VEKIVO. Check your connection and try again.';
     }
   }
   if (error is Exception) {

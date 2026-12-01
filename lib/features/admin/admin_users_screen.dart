@@ -128,7 +128,7 @@ class _UserRow extends StatelessWidget {
               height: 44,
               alignment: Alignment.center,
               decoration: const BoxDecoration(
-                gradient: AppColors.brandGradient,
+                color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
               child: Text(initial,
@@ -142,7 +142,7 @@ class _UserRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name.isEmpty ? 'SpendWise user' : name,
+                  Text(name.isEmpty ? 'VEKIVO user' : name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -486,7 +486,7 @@ class _AdminFormError extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.danger.withValues(alpha: 0.08),
+          color: AppColors.dangerSoft,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Text(message,

@@ -106,10 +106,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           title: Row(
             children: [
               Image.asset(
-                'SpendWise Symbol Logo.png',
+                'vekivo_symbol.png',
                 width: 32,
                 height: 32,
-                semanticLabel: 'SpendWise symbol',
+                semanticLabel: 'VEKIVO symbol',
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -161,7 +161,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   margin: const EdgeInsets.fromLTRB(14, 14, 14, 18),
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    gradient: AppColors.brandGradient,
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Column(
@@ -204,7 +204,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        user['fullName'] as String? ?? 'SpendWise user',
+                        user['fullName'] as String? ?? 'VEKIVO user',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -391,7 +391,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final shouldExit = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Exit SpendWise?'),
+        title: const Text('Exit VEKIVO?'),
         content: const Text(
             'Your account data is saved. You can come back any time.'),
         actions: [
@@ -424,7 +424,7 @@ String _greeting(DateTime now) {
 
 String _firstName(Map<String, dynamic> user) {
   final name = (user['fullName'] as String? ?? '').trim();
-  return name.isEmpty ? 'SpendWise' : name.split(RegExp(r'\s+')).first;
+  return name.isEmpty ? 'VEKIVO' : name.split(RegExp(r'\s+')).first;
 }
 
 const _pagePadding = EdgeInsets.fromLTRB(20, 8, 20, 100);
@@ -550,15 +550,8 @@ class _HeroBalance extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          gradient: AppColors.heroGradient,
+          color: AppColors.primary,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.28),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -614,7 +607,7 @@ class _StatRow extends StatelessWidget {
       child: SwStatTile(
         label: 'Spent this month',
         icon: Icons.north_east_rounded,
-        color: AppColors.primary,
+        color: AppColors.ink,
         value: _figure(spent),
       ),
     );
@@ -659,7 +652,7 @@ class _BudgetCard extends StatelessWidget {
         ? AppColors.danger
         : ratio >= 0.8
             ? AppColors.warning
-            : AppColors.success;
+            : AppColors.primary;
     final message = !hasBudget
         ? 'Set a monthly budget to track your progress.'
         : ratio >= 1
@@ -749,7 +742,7 @@ class _ExpenseRow extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
+                    color: AppColors.primarySoft,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Icon(Icons.shopping_bag_rounded,

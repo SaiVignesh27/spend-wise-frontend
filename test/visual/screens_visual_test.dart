@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_wise/core/network/api_client.dart';
-import 'package:spend_wise/core/theme/app_theme.dart';
-import 'package:spend_wise/core/utils/clock.dart';
-import 'package:spend_wise/features/admin/admin_account_screen.dart';
-import 'package:spend_wise/features/authentication/login_screen.dart';
-import 'package:spend_wise/features/authentication/signup_screen.dart';
-import 'package:spend_wise/features/home/home_screen.dart';
-import 'package:spend_wise/features/notifications/notifications_screen.dart';
+import 'package:vekivo/core/network/api_client.dart';
+import 'package:vekivo/core/theme/app_theme.dart';
+import 'package:vekivo/core/utils/clock.dart';
+import 'package:vekivo/features/admin/admin_account_screen.dart';
+import 'package:vekivo/features/authentication/login_screen.dart';
+import 'package:vekivo/features/authentication/signup_screen.dart';
+import 'package:vekivo/features/home/home_screen.dart';
+import 'package:vekivo/features/notifications/notifications_screen.dart';
 
 // Renders the main screens with fixture data and compares them with golden PNGs.
 // Review the images after `flutter test test/visual --update-goldens`.
@@ -172,8 +172,8 @@ class _FakeApi extends ApiClient {
   final bool admin;
 
   Map<String, dynamic> get _me => admin
-      ? _user('admin', 'Priya Admin', 'admin@spendwise.app', role: 'ADMIN')
-      : _user('me', 'Arjun Mehta', 'arjun@spendwise.app');
+      ? _user('admin', 'Priya Admin', 'admin@vekivo.app', role: 'ADMIN')
+      : _user('me', 'Arjun Mehta', 'arjun@vekivo.app');
 
   @override
   Future<String?> readAccessToken() async => loggedIn ? 'token' : null;

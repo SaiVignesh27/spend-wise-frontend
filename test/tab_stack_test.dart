@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_wise/core/widgets/preserving_tab_stack.dart';
+import 'package:vekivo/core/widgets/preserving_tab_stack.dart';
 
 void main() {
   testWidgets('builds a tab only once it is first shown', (tester) async {

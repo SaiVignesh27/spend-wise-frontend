@@ -2,9 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_wise/core/network/api_client.dart';
-import 'package:spend_wise/features/authentication/auth_provider.dart';
-import 'package:spend_wise/features/authentication/signup_screen.dart';
+import 'package:vekivo/core/network/api_client.dart';
+import 'package:vekivo/features/authentication/auth_provider.dart';
+import 'package:vekivo/features/authentication/signup_screen.dart';
 
 void main() {
   testWidgets('shows field errors and does not submit an invalid form',

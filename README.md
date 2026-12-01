@@ -1,4 +1,4 @@
-# SpendWise frontend
+# VEKIVO frontend
 
 Flutter 3.22+ / Dart 3.4+ client using Riverpod, GoRouter, Dio, secure token storage, fl_chart, and INR formatting.
 

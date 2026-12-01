@@ -5,21 +5,25 @@ import '../constants/app_colors.dart';
 /// The one theme for the whole app. Components take their look from here, so screens stay consistent.
 abstract final class AppTheme {
   static const _radius = 16.0;
-  static final _border = BorderSide(color: AppColors.border.withValues(alpha: 0.9));
+  static const _button = 14.0;
+  static const _border = BorderSide(color: AppColors.border);
 
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       primary: AppColors.primary,
-      secondary: AppColors.success,
+      onPrimary: Colors.white,
+      secondary: AppColors.primary,
       error: AppColors.danger,
       surface: AppColors.surface,
+      brightness: Brightness.light,
     );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.canvas,
       dividerColor: AppColors.border,
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
       focusColor: AppColors.primary.withValues(alpha: 0.12),
       hoverColor: AppColors.primary.withValues(alpha: 0.06),
       // Forward pages fade and rise slightly; iOS keeps its native swipe-back.
@@ -51,30 +55,43 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_radius)),
+          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primary,
+          disabledBackgroundColor: AppColors.borderStrong,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_button)),
           textStyle: const TextStyle(fontFamily: 'Roboto', fontSize: 15, fontWeight: FontWeight.w700),
+        ).copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.disabled)
+                  ? AppColors.borderStrong
+                  : states.contains(WidgetState.pressed) || states.contains(WidgetState.hovered)
+                      ? AppColors.primaryDark
+                      : AppColors.primary),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.ink,
-          side: _border,
+          side: const BorderSide(color: AppColors.borderStrong),
           minimumSize: const Size(64, 48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_radius)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_button)),
           textStyle: const TextStyle(fontFamily: 'Roboto', fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
+          overlayColor: AppColors.primarySoft,
           textStyle: const TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w700),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: AppColors.inputFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         labelStyle: const TextStyle(color: AppColors.textMuted),
+        hintStyle: const TextStyle(color: AppColors.textMuted),
+        prefixIconColor: AppColors.textMuted,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(_radius),
           borderSide: _border,
@@ -99,6 +116,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surface,
         selectedColor: AppColors.primarySoft,
+        checkmarkColor: AppColors.primary,
         side: _border,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         labelStyle: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textSecondary),
@@ -106,6 +124,9 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 72,
+        elevation: 0,
+        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+            color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textMuted)),
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.primarySoft,
@@ -153,7 +174,7 @@ abstract final class AppTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        elevation: 2,
+        elevation: 1,
         highlightElevation: 4,
         extendedTextStyle: const TextStyle(fontFamily: 'Roboto', fontSize: 15, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),

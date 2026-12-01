@@ -4,11 +4,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_wise/app.dart';
-import 'package:spend_wise/core/network/api_client.dart';
-import 'package:spend_wise/features/authentication/auth_provider.dart';
-import 'package:spend_wise/features/authentication/app_loading_screen.dart';
-import 'package:spend_wise/features/authentication/login_screen.dart';
+import 'package:vekivo/app.dart';
+import 'package:vekivo/core/network/api_client.dart';
+import 'package:vekivo/features/authentication/auth_provider.dart';
+import 'package:vekivo/features/authentication/app_loading_screen.dart';
+import 'package:vekivo/features/authentication/login_screen.dart';
 
 void main() {
   testWidgets('failed login keeps form values and displays server error',
@@ -17,7 +17,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [apiClientProvider.overrideWithValue(api)],
-        child: const SpendWiseApp(),
+        child: const VekivoApp(),
       ),
     );
     await tester.pump(const Duration(milliseconds: 900));
@@ -54,7 +54,7 @@ void main() {
         'wrong-password');
   });
 
-  testWidgets('opening screen animates with the full SpendWise logo',
+  testWidgets('opening screen animates with the full VEKIVO logo',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(home: AppLoadingScreen()));
     await tester.pump();
@@ -64,7 +64,7 @@ void main() {
         (widget) =>
             widget is Image &&
             widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName == 'SpendWise Logo.png',
+            (widget.image as AssetImage).assetName == 'vekivo_logo.png',
       ),
       findsOneWidget,
     );
@@ -88,7 +88,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Your money, clearly.'), findsOneWidget);
+    expect(find.text('Your money. Your clarity.'), findsOneWidget);
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     expect(
@@ -97,7 +97,7 @@ void main() {
             widget is Image &&
             widget.image is AssetImage &&
             (widget.image as AssetImage).assetName ==
-                'SpendWise Symbol Logo.png',
+                'vekivo_symbol.png',
       ),
       findsOneWidget,
     );

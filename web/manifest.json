@@ -1,11 +1,11 @@
 {
-    "name": "SpendWise",
-    "short_name": "SpendWise",
+    "name": "VEKIVO",
+    "short_name": "VEKIVO",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0B7A5E",
-    "theme_color": "#0B7A5E",
-    "description": "SpendWise - your money, clearly.",
+    "background_color": "#F4F6F7",
+    "theme_color": "#0E6B63",
+    "description": "VEKIVO - Your money. Your clarity.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

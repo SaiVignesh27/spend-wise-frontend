@@ -43,7 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             : null;
         _errorMessage = serverMessage?.toString() ??
             (error.response == null
-                ? 'Could not reach SpendWise. Check your connection and try again.'
+                ? 'Could not reach VEKIVO. Check your connection and try again.'
                 : 'Unable to sign in. Please check your credentials and try again.');
       });
     }
@@ -100,12 +100,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.08),
-            blurRadius: 32,
-            offset: const Offset(0, 12),
+            color: AppColors.ink.withValues(alpha: 0.06),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -185,7 +186,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
             ),
             const SizedBox(height: 22),
-            _GradientButton(
+            _PrimaryButton(
               busy: auth.isSigningIn,
               onPressed: auth.isSigningIn ? null : _submit,
               child: auth.isSigningIn
@@ -260,15 +261,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       prefixIcon: Icon(icon, color: AppColors.textMuted),
       suffixIcon: suffix,
       filled: true,
-      fillColor: AppColors.canvas,
+      fillColor: AppColors.inputFill,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: const OutlineInputBorder(
         borderRadius: radius,
         borderSide: BorderSide.none,
       ),
-      enabledBorder: OutlineInputBorder(
+      enabledBorder: const OutlineInputBorder(
         borderRadius: radius,
-        borderSide: BorderSide(color: AppColors.border.withValues(alpha: 0.9)),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       focusedBorder: const OutlineInputBorder(
         borderRadius: radius,
@@ -314,15 +315,15 @@ class _Hero extends StatelessWidget {
                   borderRadius: BorderRadius.circular(wide ? 22 : 18),
                 ),
                 child: Image.asset(
-                  'SpendWise Symbol Logo.png',
+                  'vekivo_symbol.png',
                   width: wide ? 76 : 56,
                   height: wide ? 76 : 56,
-                  semanticLabel: 'SpendWise logo',
+                  semanticLabel: 'VEKIVO logo',
                 ),
               ),
               SizedBox(height: wide ? 26 : 16),
               Text(
-                'SpendWise',
+                'VEKIVO',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: wide ? 44 : 32,
@@ -332,9 +333,9 @@ class _Hero extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Your money, clearly.',
+                'Your money. Your clarity.',
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.85),
+                  color: Colors.white,
                   fontSize: wide ? 18 : 16,
                 ),
               ),
@@ -377,8 +378,9 @@ class _Feature extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.14),
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white),
           ),
           child: Icon(icon, color: Colors.white, size: 20),
         ),
@@ -430,8 +432,8 @@ class _ErrorBanner extends StatelessWidget {
   }
 }
 
-class _GradientButton extends StatelessWidget {
-  const _GradientButton({
+class _PrimaryButton extends StatelessWidget {
+  const _PrimaryButton({
     required this.child,
     required this.onPressed,
     required this.busy,
@@ -450,20 +452,16 @@ class _GradientButton extends StatelessWidget {
       child: Container(
         height: 56,
         decoration: BoxDecoration(
-          gradient: AppColors.brandGradient,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.28),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
+            hoverColor: AppColors.primaryDark,
+            highlightColor: AppColors.primaryDark,
+            splashColor: AppColors.primaryDark,
             onTap: onPressed,
             child: Center(
               child: DefaultTextStyle.merge(

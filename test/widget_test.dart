@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_wise/core/utils/formatters.dart';
-import 'package:spend_wise/core/widgets/preserving_tab_stack.dart';
-import 'package:spend_wise/core/widgets/app_dropdown_field.dart';
-import 'package:spend_wise/features/expenses/expense_details_sheet.dart';
+import 'package:vekivo/core/utils/formatters.dart';
+import 'package:vekivo/core/widgets/preserving_tab_stack.dart';
+import 'package:vekivo/core/widgets/app_dropdown_field.dart';
+import 'package:vekivo/features/expenses/expense_details_sheet.dart';
 
 void main() {
   test('formats currency using the Indian locale', () {

@@ -22,7 +22,7 @@ Color _stateColor(double percentage) => percentage >= 100
     ? AppColors.danger
     : percentage >= _atRiskPercent
         ? AppColors.warning
-        : AppColors.success;
+        : AppColors.primary;
 
 Future<void> _showBudgetForm(BuildContext context,
         {Map<String, dynamic>? budget}) =>
@@ -150,15 +150,8 @@ class _SummaryHero extends StatelessWidget {
     final onHero = AppColors.surface.withValues(alpha: 0.8);
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: AppColors.brandGradient,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.25),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
