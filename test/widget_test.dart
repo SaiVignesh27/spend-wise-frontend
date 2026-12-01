@@ -16,15 +16,15 @@ void main() {
     expect(validateMoney('-1'), isNotNull);
   });
 
-  test('password policy requires upper, lower, digit, special, and six chars',
+  test('password policy requires upper, lower, digit, special, and eight chars',
       () {
-    expect(validatePasswordPolicy('Ab1!cd'), isNull);
-    expect(validatePasswordPolicy('Ab1!c'), contains('6 characters'));
-    expect(validatePasswordPolicy('ab1!cd'), contains('uppercase'));
-    expect(validatePasswordPolicy('AB1!CD'), contains('lowercase'));
-    expect(validatePasswordPolicy('Abc!de'), contains('number'));
-    expect(validatePasswordPolicy('Ab12cd'), contains('special'));
-    expect(validatePasswordPolicy('Ab1 cd'), contains('special'));
+    expect(validatePasswordPolicy('Ab1!cdef'), isNull);
+    expect(validatePasswordPolicy('Ab1!cde'), contains('8 characters'));
+    expect(validatePasswordPolicy('ab1!cdef'), contains('uppercase'));
+    expect(validatePasswordPolicy('AB1!CDEF'), contains('lowercase'));
+    expect(validatePasswordPolicy('Abc!defg'), contains('number'));
+    expect(validatePasswordPolicy('Ab12cdef'), contains('special'));
+    expect(validatePasswordPolicy('Ab1 cdef'), contains('special'));
   });
 
   testWidgets('keeps only the selected tab visible', (tester) async {

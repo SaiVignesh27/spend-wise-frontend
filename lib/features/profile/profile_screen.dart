@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/app_providers.dart';
@@ -61,22 +60,7 @@ class ProfileScreen extends ConsumerWidget {
         SwFadeIn(
           index: 5,
           child: OutlinedButton.icon(
-            onPressed: () async {
-              try {
-                await ref.read(authProvider.notifier).signOut();
-              } on DioException {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                          'Signed out locally, but the server could not revoke this session.'),
-                    ),
-                  );
-                }
-              } finally {
-                if (context.mounted) context.go('/login');
-              }
-            },
+            onPressed: () => signOutAndGoToLogin(context, ref),
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Sign out'),
             style: OutlinedButton.styleFrom(
@@ -431,7 +415,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   const Padding(
                     padding: EdgeInsets.only(top: 4),
                     child: Text(
-                      'At least 6 characters, with uppercase, lowercase, a number, and a special character.',
+                      'At least 8 characters, with uppercase, lowercase, a number, and a special character.',
                       style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                     ),
                   ),

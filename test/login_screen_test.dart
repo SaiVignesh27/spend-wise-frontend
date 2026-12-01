@@ -88,7 +88,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('A clearer view of your money'), findsOneWidget);
+    expect(find.text('Your money, clearly.'), findsOneWidget);
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     expect(
@@ -99,7 +99,7 @@ void main() {
             (widget.image as AssetImage).assetName ==
                 'SpendWise Symbol Logo.png',
       ),
-      findsNWidgets(2),
+      findsOneWidget,
     );
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Email address'),

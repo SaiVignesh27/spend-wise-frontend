@@ -64,29 +64,35 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     final wide = MediaQuery.sizeOf(context).width >= 900;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        foregroundColor: wide ? AppColors.ink : Colors.white,
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => _goBack(context),
-        ),
-      ),
+      // Phones put the back button inside the header instead, so there is no separate bar.
+      appBar: wide
+          ? AppBar(
+              backgroundColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              foregroundColor: AppColors.ink,
+              leading: IconButton(
+                tooltip: 'Back',
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () => _goBack(context),
+              ),
+            )
+          : null,
       body: _AuthBackground(
         child: SafeArea(
+          top: wide,
           bottom: false,
           child: LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth >= 900) {
                 return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight - 56),
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight - 56),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 1160),
@@ -98,7 +104,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             const SizedBox(width: 28),
                             SizedBox(
                               width: 440,
-                              child: SwFadeIn(index: 1, child: _card(signingIn)),
+                              child:
+                                  SwFadeIn(index: 1, child: _card(signingIn)),
                             ),
                           ],
                         ),
@@ -111,7 +118,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 padding: const EdgeInsets.only(bottom: 32),
                 child: Column(
                   children: [
-                    const SwFadeIn(index: 0, child: _Header()),
+                    SwFadeIn(
+                      index: 0,
+                      child: _Header(onBack: () => _goBack(context)),
+                    ),
                     // Pulls the card up over the gradient header.
                     Transform.translate(
                       offset: const Offset(0, -40),
@@ -179,7 +189,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 validator: (value) {
                   final name = value?.trim() ?? '';
                   if (name.isEmpty) return 'Enter your full name';
-                  if (name.length > 100) return 'Use no more than 100 characters';
+                  if (name.length > 100)
+                    return 'Use no more than 100 characters';
                   return null;
                 },
               ),
@@ -210,11 +221,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 decoration: InputDecoration(
                   labelText: 'Password',
                   helperText:
-                      'At least 6 characters, with uppercase, lowercase, a number, and a special character.',
+                      'At least 8 characters, with uppercase, lowercase, a number, and a special character.',
                   helperMaxLines: 2,
                   prefixIcon: const Icon(Icons.key_rounded),
                   suffixIcon: IconButton(
-                    tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                    tooltip:
+                        _obscurePassword ? 'Show password' : 'Hide password',
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                     icon: Icon(
@@ -299,12 +311,14 @@ class _ErrorBanner extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 19, color: AppColors.danger),
+              const Icon(Icons.error_outline_rounded,
+                  size: 19, color: AppColors.danger),
               const SizedBox(width: 9),
               Expanded(
                 child: Text(
                   message,
-                  style: const TextStyle(color: AppColors.danger, fontSize: 13, height: 1.4),
+                  style: const TextStyle(
+                      color: AppColors.danger, fontSize: 13, height: 1.4),
                 ),
               ),
             ],
@@ -323,7 +337,11 @@ class _AuthBackground extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [AppColors.canvas, AppColors.primarySoft, AppColors.successSoft],
+            colors: [
+              AppColors.canvas,
+              AppColors.primarySoft,
+              AppColors.successSoft
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -333,12 +351,13 @@ class _AuthBackground extends StatelessWidget {
             const Positioned(
               top: -120,
               right: -100,
-              child: _Glow(size: 320, color: AppColors.primaryLight, opacity: 0.22),
+              child: SwGlow(
+                  size: 320, color: AppColors.primaryLight, opacity: 0.22),
             ),
             const Positioned(
               bottom: -160,
               left: -110,
-              child: _Glow(size: 360, color: AppColors.success, opacity: 0.18),
+              child: SwGlow(size: 360, color: AppColors.success, opacity: 0.18),
             ),
             child,
           ],
@@ -346,60 +365,79 @@ class _AuthBackground extends StatelessWidget {
       );
 }
 
-/// Full-width gradient header with the logo, used on phones. Sits under the transparent app bar.
+/// Full-width gradient header with the logo and back button, used on phones.
+/// It starts at the top of the screen, under the status bar.
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({required this.onBack});
+
+  final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 76),
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.ink, AppColors.primary, AppColors.success],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Stack(
-            children: [
-              const Positioned(
-                top: -90,
-                right: -70,
-                child: _Glow(size: 240, color: Colors.white, opacity: 0.14),
-              ),
-              Row(
-                children: [
-                  const _BrandMark(size: 52, onDark: true),
-                  const SizedBox(width: 14),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'SpendWise',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w900,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Free to start, calm to use',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
+  Widget build(BuildContext context) {
+    final statusBar = MediaQuery.paddingOf(context).top;
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.fromLTRB(8, statusBar, 20, 76),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [AppColors.ink, AppColors.primary, AppColors.success],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
         ),
-      );
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IconButton(
+              tooltip: 'Back',
+              color: Colors.white,
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: onBack,
+            ),
+            const SizedBox(height: 4),
+            Stack(
+              children: [
+                const Positioned(
+                  top: -90,
+                  right: -70,
+                  child: SwGlow(size: 240, color: Colors.white, opacity: 0.14),
+                ),
+                Row(
+                  children: [
+                    const _BrandMark(size: 52, onDark: true),
+                    const SizedBox(width: 14),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'SpendWise',
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Free to start, calm to use',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Wide-screen brand panel shown beside the sign-up card.
@@ -424,12 +462,13 @@ class _BrandPanel extends StatelessWidget {
               const Positioned(
                 top: -90,
                 right: -80,
-                child: _Glow(size: 300, color: Colors.white, opacity: 0.14),
+                child: SwGlow(size: 300, color: Colors.white, opacity: 0.14),
               ),
               const Positioned(
                 bottom: -130,
                 left: -90,
-                child: _Glow(size: 320, color: AppColors.primaryLight, opacity: 0.3),
+                child: SwGlow(
+                    size: 320, color: AppColors.primaryLight, opacity: 0.3),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,9 +510,13 @@ class _BrandPanel extends StatelessWidget {
                     spacing: 10,
                     runSpacing: 10,
                     children: [
-                      _FeaturePill(icon: Icons.receipt_long_rounded, label: 'Track expenses'),
-                      _FeaturePill(icon: Icons.savings_rounded, label: 'Plan budgets'),
-                      _FeaturePill(icon: Icons.insights_rounded, label: 'See trends'),
+                      _FeaturePill(
+                          icon: Icons.receipt_long_rounded,
+                          label: 'Track expenses'),
+                      _FeaturePill(
+                          icon: Icons.savings_rounded, label: 'Plan budgets'),
+                      _FeaturePill(
+                          icon: Icons.insights_rounded, label: 'See trends'),
                     ],
                   ),
                 ],
@@ -548,10 +591,14 @@ class _BrandMark extends StatelessWidget {
         height: size,
         padding: EdgeInsets.all(size * 0.14),
         decoration: BoxDecoration(
-          color: onDark ? Colors.white.withValues(alpha: 0.16) : AppColors.primarySoft,
+          color: onDark
+              ? Colors.white.withValues(alpha: 0.16)
+              : AppColors.primarySoft,
           borderRadius: BorderRadius.circular(size * 0.3),
           border: Border.all(
-            color: onDark ? Colors.white.withValues(alpha: 0.22) : AppColors.surface,
+            color: onDark
+                ? Colors.white.withValues(alpha: 0.22)
+                : AppColors.surface,
           ),
         ),
         child: Image.asset(
@@ -562,27 +609,6 @@ class _BrandMark extends StatelessWidget {
       );
 }
 
-/// Soft radial glow; decorative only, so it ignores pointers.
-class _Glow extends StatelessWidget {
-  const _Glow({required this.size, required this.color, required this.opacity});
-
-  final double size;
-  final Color color;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [color.withValues(alpha: opacity), color.withValues(alpha: 0)],
-            ),
-          ),
-          child: SizedBox.square(dimension: size),
-        ),
-      );
-}
 
 class _FeaturePill extends StatelessWidget {
   const _FeaturePill({required this.icon, required this.label});

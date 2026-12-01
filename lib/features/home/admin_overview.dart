@@ -39,10 +39,10 @@ class AdminOverview extends ConsumerWidget {
         ),
       ),
       data: (data) {
-        final trend = _maps(data['spendingTrend']);
-        final categories = _maps(data['categoryBreakdown']);
-        final topSpenders = _maps(data['topSpenders']);
-        final activity = _maps(data['recentActivity']);
+        final trend = parseMaps(data['spendingTrend']);
+        final categories = parseMaps(data['categoryBreakdown']);
+        final topSpenders = parseMaps(data['topSpenders']);
+        final activity = parseMaps(data['recentActivity']);
         return RefreshIndicator(
           onRefresh: () => ref.refresh(adminDashboardProvider.future),
           child: ListView(
@@ -69,7 +69,7 @@ class AdminOverview extends ConsumerWidget {
                 index: 2,
                 child: _BudgetHealthCard(
                   tracked: _integer(data['monthlyBudgetsTracked']),
-                  utilization: _number(data['averageBudgetUtilization']),
+                  utilization: parseNumber(data['averageBudgetUtilization']),
                 ),
               ),
               const SizedBox(height: 24),
@@ -408,7 +408,7 @@ class _SpendingTrendCard extends StatelessWidget {
   }
 
   LineChartData _lineData(List<Map<String, dynamic>> months) {
-    final values = months.map((month) => _number(month['amount'])).toList();
+    final values = months.map((month) => parseNumber(month['amount'])).toList();
     final maximum = values.fold<double>(0, (a, b) => a > b ? a : b);
     final interval = maximum > 0 ? maximum / 4 : 1.0;
     const axisStyle = TextStyle(fontSize: 10, color: AppColors.textMuted);
@@ -499,10 +499,10 @@ class _CategoryBreakdownCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Sorted and totalled once per build.
     final rankedCategories = [...categories]..sort((left, right) =>
-        _number(right['amount']).compareTo(_number(left['amount'])));
+        parseNumber(right['amount']).compareTo(parseNumber(left['amount'])));
     final total = categories.fold<double>(
       0,
-      (sum, category) => sum + _number(category['amount']),
+      (sum, category) => sum + parseNumber(category['amount']),
     );
     final visible = rankedCategories.take(6).toList();
     return SwCard(
@@ -528,7 +528,7 @@ class _CategoryBreakdownCard extends StatelessWidget {
             for (var index = 0; index < visible.length; index++)
               _CategoryRow(
                 name: '${visible[index]['category'] ?? 'Other'}',
-                amount: _number(visible[index]['amount']),
+                amount: parseNumber(visible[index]['amount']),
                 total: total,
                 color: AppColors.chart[index % AppColors.chart.length],
               ),
@@ -685,7 +685,7 @@ class _RecentActivityCard extends StatelessWidget {
               ),
               title: '${expense['item'] ?? 'Expense'}',
               subtitle:
-                  '${expense['userFullName'] ?? 'Account'} · ${_formatDate(expense['expenseDateTime'])}',
+                  '${expense['userFullName'] ?? 'Account'} · ${_shortMonthDay(expense['expenseDateTime'])}',
               trailing: formatMoney(expense['amount']),
             ),
       ],
@@ -778,14 +778,6 @@ class _AnimatedBar extends StatelessWidget {
       );
 }
 
-List<Map<String, dynamic>> _maps(dynamic value) {
-  if (value is! List) return [];
-  return value
-      .whereType<Map>()
-      .map((item) => Map<String, dynamic>.from(item))
-      .toList();
-}
-
 Map<String, dynamic> _accountMap(Map<String, dynamic> data) => {
       'id': data['userId'],
       'fullName': data['userFullName'] ?? data['fullName'],
@@ -795,9 +787,6 @@ Map<String, dynamic> _accountMap(Map<String, dynamic> data) => {
 int _integer(dynamic value) =>
     value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
-double _number(dynamic value) =>
-    value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
-
 String _compactMoney(double value) {
   if (value >= 10000000) return '₹${(value / 10000000).toStringAsFixed(1)}Cr';
   if (value >= 100000) return '₹${(value / 100000).toStringAsFixed(1)}L';
@@ -805,7 +794,9 @@ String _compactMoney(double value) {
   return '₹${value.toStringAsFixed(0)}';
 }
 
-String _formatDate(dynamic value) {
+/// Short 'Jan 5' label for the overview. Unlike formatDate() in formatters.dart this format
+/// has no year and returns '' (not an em dash) for missing dates; keep them distinct.
+String _shortMonthDay(dynamic value) {
   final date = DateTime.tryParse('$value');
   return date == null ? '' : DateFormat('MMM d').format(date.toLocal());
 }

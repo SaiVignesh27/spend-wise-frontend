@@ -17,9 +17,6 @@ const _atRiskPercent = 80.0;
 
 const _pagePadding = EdgeInsets.fromLTRB(20, 20, 20, 32);
 
-double _num(Object? value) =>
-    value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
-
 /// Green under 80%, amber 80-99%, red at 100% and above.
 Color _stateColor(double percentage) => percentage >= 100
     ? AppColors.danger
@@ -128,9 +125,9 @@ class _BudgetSummary {
     var spent = 0.0;
     var atRisk = 0;
     for (final budget in items) {
-      limit += _num(budget['amount']);
-      spent += _num(budget['spent']);
-      if (_num(budget['percentage']) >= _atRiskPercent) atRisk++;
+      limit += parseNumber(budget['amount']);
+      spent += parseNumber(budget['spent']);
+      if (parseNumber(budget['percentage']) >= _atRiskPercent) atRisk++;
     }
     return _BudgetSummary(
       count: items.length,
@@ -336,9 +333,9 @@ class _BudgetCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final spent = _num(budget['spent']);
-    final amount = _num(budget['amount']);
-    final percentage = _num(budget['percentage']);
+    final spent = parseNumber(budget['spent']);
+    final amount = parseNumber(budget['amount']);
+    final percentage = parseNumber(budget['percentage']);
     final progress =
         amount <= 0 ? 0.0 : (spent / amount).clamp(0.0, 1.0).toDouble();
     final color = _stateColor(percentage);

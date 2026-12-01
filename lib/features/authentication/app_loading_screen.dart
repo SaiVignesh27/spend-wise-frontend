@@ -22,12 +22,12 @@ class AppLoadingScreen extends StatelessWidget {
               const Positioned(
                 top: -120,
                 right: -90,
-                child: _Glow(size: 340, color: Colors.white, opacity: 0.12),
+                child: SwGlow(size: 340, color: Colors.white, opacity: 0.12),
               ),
               const Positioned(
                 bottom: -160,
                 left: -110,
-                child: _Glow(size: 380, color: AppColors.primaryLight, opacity: 0.3),
+                child: SwGlow(size: 380, color: AppColors.primaryLight, opacity: 0.3),
               ),
               Center(
                 child: Column(
@@ -98,8 +98,9 @@ class _LogoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 280,
-        height: 140,
+        // Matches the lockup's 1400x440 ratio so the whole logo is visible.
+        width: 300,
+        height: 300 * 440 / 1400,
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(28),
@@ -114,30 +115,8 @@ class _LogoTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Image.asset(
           'SpendWise Logo.png',
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           semanticLabel: 'SpendWise',
-        ),
-      );
-}
-
-/// Soft radial glow; decorative only, so it ignores pointers.
-class _Glow extends StatelessWidget {
-  const _Glow({required this.size, required this.color, required this.opacity});
-
-  final double size;
-  final Color color;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [color.withValues(alpha: opacity), color.withValues(alpha: 0)],
-            ),
-          ),
-          child: SizedBox.square(dimension: size),
         ),
       );
 }

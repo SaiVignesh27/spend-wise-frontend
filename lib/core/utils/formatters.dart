@@ -18,6 +18,19 @@ String formatDate(Object? value) {
   return _dateFormat.format(date.toLocal());
 }
 
+/// Lenient number read for API JSON: numbers pass through, numeric strings parse, anything else is 0.
+double parseNumber(Object? value) =>
+    value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
+
+/// Keeps only the map entries of a JSON list, copied to `Map<String, dynamic>`; non-lists give [].
+List<Map<String, dynamic>> parseMaps(dynamic value) {
+  if (value is! List) return [];
+  return value
+      .whereType<Map>()
+      .map((item) => Map<String, dynamic>.from(item))
+      .toList();
+}
+
 String apiError(Object error) {
   if (error is DioException) {
     final response = error.response?.data;
@@ -42,8 +55,8 @@ String apiError(Object error) {
 
 String? validatePasswordPolicy(String? value) {
   final password = value ?? '';
-  if (password.length < 6) {
-    return 'Use at least 6 characters';
+  if (password.length < 8) {
+    return 'Use at least 8 characters';
   }
   if (password.length > 72) {
     return 'Use no more than 72 characters';

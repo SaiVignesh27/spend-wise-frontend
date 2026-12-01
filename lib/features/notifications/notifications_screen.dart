@@ -13,6 +13,7 @@ class NotificationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifications = ref.watch(budgetAlertsProvider);
+    final unread = ref.watch(unreadNotificationCountProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notifications'),
@@ -30,10 +31,6 @@ class NotificationsScreen extends ConsumerWidget {
           if (items.isEmpty) {
             return const _EmptyNotifications();
           }
-          final unread = items
-              .whereType<Map>()
-              .where((item) => item['readAt'] == null)
-              .length;
           return RefreshIndicator(
             onRefresh: () => ref.refresh(budgetAlertsProvider.future),
             child: ListView(

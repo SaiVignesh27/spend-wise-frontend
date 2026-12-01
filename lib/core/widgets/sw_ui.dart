@@ -311,3 +311,25 @@ class SwSkeletonList extends StatelessWidget {
         ],
       );
 }
+
+/// Soft radial glow; decorative only, so it ignores pointers.
+class SwGlow extends StatelessWidget {
+  const SwGlow({super.key, required this.size, required this.color, required this.opacity});
+
+  final double size;
+  final Color color;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [color.withValues(alpha: opacity), color.withValues(alpha: 0)],
+            ),
+          ),
+          child: SizedBox.square(dimension: size),
+        ),
+      );
+}

@@ -292,6 +292,8 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
   late final TextEditingController _email;
   final _newPassword = TextEditingController();
   final _confirmPassword = TextEditingController();
+  final _adminPassword = TextEditingController();
+  bool _obscureAdminPassword = true;
   bool _saving = false;
   String? _errorMessage;
 
@@ -308,19 +310,22 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
     _email.dispose();
     _newPassword.dispose();
     _confirmPassword.dispose();
+    _adminPassword.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
+    final resettingPassword = _newPassword.text.isNotEmpty;
     try {
       await ref.read(apiClientProvider).put(
         '/admin/users/${widget.user['id']}',
         data: {
           'fullName': _name.text.trim(),
           'email': _email.text.trim(),
-          if (_newPassword.text.isNotEmpty) 'newPassword': _newPassword.text,
+          if (resettingPassword) 'newPassword': _newPassword.text,
+          if (resettingPassword) 'adminCurrentPassword': _adminPassword.text,
         },
       );
       if (mounted) Navigator.pop(context, true);
@@ -395,16 +400,12 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
                   validator: (value) => value == null || value.isEmpty
                       ? null
                       : validatePasswordPolicy(value),
-                  onChanged: (_) {
-                    if (_errorMessage != null) {
-                      setState(() => _errorMessage = null);
-                    }
-                  },
+                  onChanged: (_) => setState(() => _errorMessage = null),
                 ),
                 const Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
-                    'At least 6 characters, with uppercase, lowercase, a number, and a special character.',
+                    'At least 8 characters, with uppercase, lowercase, a number and a special character.',
                     style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                   ),
                 ),
@@ -423,6 +424,42 @@ class _AdminEditUserFormState extends ConsumerState<AdminEditUserForm> {
                         : 'Passwords do not match';
                   },
                 ),
+                if (_newPassword.text.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const ValueKey('admin-current-password'),
+                    controller: _adminPassword,
+                    obscureText: _obscureAdminPassword,
+                    decoration: InputDecoration(
+                      labelText: 'Your password',
+                      prefixIcon: const Icon(Icons.verified_user_outlined),
+                      suffixIcon: IconButton(
+                        tooltip: _obscureAdminPassword
+                            ? 'Show password'
+                            : 'Hide password',
+                        onPressed: () => setState(
+                            () => _obscureAdminPassword = !_obscureAdminPassword),
+                        icon: Icon(
+                          _obscureAdminPassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                    validator: (value) => value == null || value.isEmpty
+                        ? 'Enter your password to confirm this reset'
+                        : null,
+                    onChanged: (_) => setState(() => _errorMessage = null),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: Text(
+                      'Your own current password is required to reset another user\'s password.',
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 18),
                 FilledButton(
                   onPressed: _saving ? null : _save,
@@ -551,7 +588,7 @@ class _AdminCreateUserFormState extends ConsumerState<AdminCreateUserForm> {
                 const Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
-                    'Use at least 6 characters with uppercase, lowercase, a number, and a special character.',
+                    'Use at least 8 characters with uppercase, lowercase, a number, and a special character.',
                     style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                   ),
                 ),

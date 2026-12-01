@@ -1,11 +1,11 @@
 {
-    "name": "spend_wise",
-    "short_name": "spend_wise",
+    "name": "SpendWise",
+    "short_name": "SpendWise",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B7A5E",
+    "theme_color": "#0B7A5E",
+    "description": "SpendWise - your money, clearly.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

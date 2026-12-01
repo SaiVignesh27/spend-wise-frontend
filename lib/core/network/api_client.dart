@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -24,6 +25,7 @@ class ApiClient {
         if (token != null && token.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $token';
         }
+        if (kDebugMode) debugPrint('api ${options.method} ${options.path} auth=${token != null && token.isNotEmpty}');
         handler.next(options);
       },
       onError: (error, handler) async {
@@ -82,6 +84,7 @@ class ApiClient {
   // In-memory copy of the access token, so each request avoids a secure-storage read.
   // Storage stays the source of truth: it is written on every save and cleared on sign-out.
   String? _accessToken;
+  String? _refreshToken;
   Future<String?>? _refreshFuture;
   void Function()? onAuthenticationExpired;
 
@@ -92,7 +95,7 @@ class ApiClient {
   }
 
   Future<String?> _performRefresh() async {
-    final refreshToken = await _storage.read(key: _refreshKey);
+    final refreshToken = _refreshToken ??= await _storage.read(key: _refreshKey);
     if (refreshToken == null) return null;
     final response = await _dio.post<Map<String, dynamic>>(
       '/auth/refresh',
@@ -155,13 +158,16 @@ class ApiClient {
   }
 
   Future<void> _saveTokens(Map<String, dynamic> response) async {
-    final accessToken = response['accessToken'] as String?;
-    await _storage.write(key: _accessKey, value: accessToken);
-    await _storage.write(
-      key: _refreshKey,
-      value: response['refreshToken'] as String?,
-    );
-    _accessToken = accessToken;
+    // Memory first: the session must keep working even if secure storage fails (it can on the web).
+    // Storage only keeps the session across reloads, so a failed write must not break the request.
+    _accessToken = response['accessToken'] as String?;
+    _refreshToken = response['refreshToken'] as String?;
+    try {
+      await _storage.write(key: _accessKey, value: _accessToken);
+      await _storage.write(key: _refreshKey, value: response['refreshToken'] as String?);
+    } catch (error) {
+      debugPrint('secure storage write failed; session kept in memory only: $error');
+    }
   }
 
   Future<Map<String, dynamic>> login(String email, String password) async {
@@ -191,7 +197,7 @@ class ApiClient {
   Future<Map<String, dynamic>> currentUser() => get('/auth/me');
 
   Future<void> logout() async {
-    final token = await _storage.read(key: _refreshKey);
+    final token = _refreshToken ??= await _storage.read(key: _refreshKey);
     try {
       if (token != null) {
         await _dio.post<void>('/auth/logout', data: {'refreshToken': token});
@@ -203,6 +209,7 @@ class ApiClient {
 
   Future<void> clearTokens() async {
     _accessToken = null;
+    _refreshToken = null;
     await _storage.delete(key: _accessKey);
     await _storage.delete(key: _refreshKey);
   }
