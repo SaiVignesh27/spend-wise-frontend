@@ -159,17 +159,13 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = '${account['fullName'] ?? 'SpendWise user'}';
+    final name = '${account['fullName'] ?? 'VEKIVO user'}';
     final initial =
         name.trim().isEmpty ? 'U' : name.trim().substring(0, 1).toUpperCase();
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.ink, AppColors.primary],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppColors.ink,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -182,7 +178,7 @@ class _ProfileCard extends StatelessWidget {
                 height: 56,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  gradient: AppColors.brandGradient,
+                  color: AppColors.primary,
                   shape: BoxShape.circle,
                   border: Border.all(
                       color: AppColors.surface.withValues(alpha: 0.4), width: 2),

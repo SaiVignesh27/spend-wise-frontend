@@ -1,4 +1,4 @@
-package com.example.spend_wise
+package com.vekivo.app
 
 import io.flutter.embedding.android.FlutterActivity
 

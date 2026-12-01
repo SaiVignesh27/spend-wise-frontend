@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_wise/core/network/api_client.dart';
-import 'package:spend_wise/features/authentication/auth_provider.dart';
+import 'package:vekivo/core/network/api_client.dart';
+import 'package:vekivo/features/authentication/auth_provider.dart';
 
 void main() {
   test('failed sign-in leaves startup state settled and clears submit state',

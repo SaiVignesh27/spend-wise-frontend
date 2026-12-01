@@ -77,8 +77,8 @@ class ApiClient {
     ));
   }
 
-  static const _accessKey = 'spendwise.access';
-  static const _refreshKey = 'spendwise.refresh';
+  static const _accessKey = 'vekivo.access';
+  static const _refreshKey = 'vekivo.refresh';
   final FlutterSecureStorage _storage;
   final Dio _dio;
   // In-memory copy of the access token, so each request avoids a secure-storage read.

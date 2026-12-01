@@ -1204,7 +1204,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
                                       _pill(
                                         label: option.$2,
                                         selected: field.value == option.$1,
-                                        color: AppColors.success,
+                                        color: AppColors.primary,
                                         onTap: () {
                                           field.didChange(option.$1);
                                           setState(() =>
@@ -1302,7 +1302,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
         selected: selected,
         showCheckmark: false,
         onSelected: (_) => onTap(),
-        selectedColor: color.withValues(alpha: 0.14),
+        selectedColor: AppColors.primarySoft,
         backgroundColor: AppColors.surface,
         side: BorderSide(color: selected ? color : AppColors.border),
         labelStyle: TextStyle(

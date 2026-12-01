@@ -4,9 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_wise/core/network/api_client.dart';
-import 'package:spend_wise/core/network/app_providers.dart';
-import 'package:spend_wise/features/expenses/expense_screen.dart';
+import 'package:vekivo/core/network/api_client.dart';
+import 'package:vekivo/core/network/app_providers.dart';
+import 'package:vekivo/features/expenses/expense_screen.dart';
 
 void main() {
   testWidgets('tapping save twice quickly posts the expense once',

@@ -27,12 +27,12 @@ class SwCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? AppColors.surface,
         borderRadius: radius,
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.04),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            color: AppColors.ink.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -209,7 +209,7 @@ class SwStatTile extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
+                color: color.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, color: color),
@@ -267,11 +267,8 @@ class _SwSkeletonState extends State<SwSkeleton> with SingleTickerProviderStateM
           width: widget.width,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.radius),
-            gradient: LinearGradient(
-              begin: Alignment(-1.5 + _controller.value * 3, 0),
-              end: Alignment(-0.5 + _controller.value * 3, 0),
-              colors: const [AppColors.canvasAlt, AppColors.border, AppColors.canvasAlt],
-            ),
+            color: Color.lerp(AppColors.canvasAlt, AppColors.border,
+                (1 - (2 * _controller.value - 1).abs())),
           ),
         ),
       );
@@ -309,27 +306,5 @@ class SwSkeletonList extends StatelessWidget {
               ),
             ),
         ],
-      );
-}
-
-/// Soft radial glow; decorative only, so it ignores pointers.
-class SwGlow extends StatelessWidget {
-  const SwGlow({super.key, required this.size, required this.color, required this.opacity});
-
-  final double size;
-  final Color color;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [color.withValues(alpha: opacity), color.withValues(alpha: 0)],
-            ),
-          ),
-          child: SizedBox.square(dimension: size),
-        ),
       );
 }

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_wise/core/network/app_providers.dart';
+import 'package:vekivo/core/network/app_providers.dart';
 
 void main() {
   test('trims the search and sends it as q', () {

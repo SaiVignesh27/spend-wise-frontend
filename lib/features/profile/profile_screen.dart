@@ -130,13 +130,13 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = '${user['fullName'] ?? 'SpendWise user'}';
+    final name = '${user['fullName'] ?? 'VEKIVO user'}';
     final initial =
         name.trim().isEmpty ? 'S' : name.trim().substring(0, 1).toUpperCase();
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -199,7 +199,7 @@ class _SalaryCard extends StatelessWidget {
           child: Ink(
             padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
             decoration: BoxDecoration(
-              gradient: AppColors.brandGradient,
+              color: AppColors.primary,
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(

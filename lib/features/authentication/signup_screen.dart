@@ -149,13 +149,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.12),
-              blurRadius: 40,
-              offset: const Offset(0, 16),
+              color: AppColors.ink.withValues(alpha: 0.06),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -261,7 +261,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       ),
               ),
               const SizedBox(height: 24),
-              _GradientButton(
+              _PrimaryButton(
                 busy: signingIn,
                 onPressed: signingIn ? null : _submit,
                 child: signingIn
@@ -327,42 +327,15 @@ class _ErrorBanner extends StatelessWidget {
       );
 }
 
-/// Soft brand gradient with two blurred glows behind the content.
+/// Flat Pearl page background.
 class _AuthBackground extends StatelessWidget {
   const _AuthBackground({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppColors.canvas,
-              AppColors.primarySoft,
-              AppColors.successSoft
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Stack(
-          children: [
-            const Positioned(
-              top: -120,
-              right: -100,
-              child: SwGlow(
-                  size: 320, color: AppColors.primaryLight, opacity: 0.22),
-            ),
-            const Positioned(
-              bottom: -160,
-              left: -110,
-              child: SwGlow(size: 360, color: AppColors.success, opacity: 0.18),
-            ),
-            child,
-          ],
-        ),
-      );
+  Widget build(BuildContext context) =>
+      ColoredBox(color: AppColors.canvas, child: child);
 }
 
 /// Full-width gradient header with the logo and back button, used on phones.
@@ -380,13 +353,7 @@ class _Header extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.fromLTRB(8, statusBar, 20, 76),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.ink, AppColors.primary, AppColors.success],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
+        decoration: const BoxDecoration(gradient: AppColors.heroGradient),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -397,37 +364,24 @@ class _Header extends StatelessWidget {
               onPressed: onBack,
             ),
             const SizedBox(height: 4),
-            Stack(
+            Row(
               children: [
-                const Positioned(
-                  top: -90,
-                  right: -70,
-                  child: SwGlow(size: 240, color: Colors.white, opacity: 0.14),
-                ),
-                Row(
+                const _BrandMark(size: 52),
+                const SizedBox(width: 14),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const _BrandMark(size: 52, onDark: true),
-                    const SizedBox(width: 14),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'SpendWise',
-                          style:
-                              Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Free to start, calm to use',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.8),
-                            fontSize: 13,
+                    Text(
+                      'VEKIVO',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
                           ),
-                        ),
-                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Your money. Your clarity.',
+                      style: TextStyle(color: Colors.white, fontSize: 13),
                     ),
                   ],
                 ),
@@ -450,35 +404,18 @@ class _BrandPanel extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 650),
           padding: const EdgeInsets.all(42),
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.ink, AppColors.primary, AppColors.success],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
+          decoration: const BoxDecoration(gradient: AppColors.heroGradient),
           child: Stack(
             children: [
-              const Positioned(
-                top: -90,
-                right: -80,
-                child: SwGlow(size: 300, color: Colors.white, opacity: 0.14),
-              ),
-              const Positioned(
-                bottom: -130,
-                left: -90,
-                child: SwGlow(
-                    size: 320, color: AppColors.primaryLight, opacity: 0.3),
-              ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Row(
                     children: [
-                      _BrandMark(size: 48, onDark: true),
+                      _BrandMark(size: 48),
                       SizedBox(width: 13),
                       Text(
-                        'SpendWise',
+                        'VEKIVO',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 21,
@@ -498,9 +435,9 @@ class _BrandPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Free to start, calm to use. Track every expense from day one.',
+                    'A clearer view of your money. Track every expense from day one.',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: Colors.white,
                       fontSize: 16,
                       height: 1.55,
                     ),
@@ -527,9 +464,9 @@ class _BrandPanel extends StatelessWidget {
       );
 }
 
-/// Primary call to action: brand gradient, pressed tint, dimmed while busy.
-class _GradientButton extends StatelessWidget {
-  const _GradientButton({
+/// Primary call to action: solid Deep Teal, Dark Teal when pressed, dimmed while busy.
+class _PrimaryButton extends StatelessWidget {
+  const _PrimaryButton({
     required this.busy,
     required this.onPressed,
     required this.child,
@@ -543,47 +480,23 @@ class _GradientButton extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedOpacity(
         duration: const Duration(milliseconds: 200),
         opacity: busy ? 0.75 : 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.primary, AppColors.primaryLight],
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              if (onPressed != null)
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.32),
-                  blurRadius: 22,
-                  offset: const Offset(0, 10),
-                ),
-            ],
+        child: FilledButton(
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(56),
+            disabledBackgroundColor: AppColors.primary,
+            disabledForegroundColor: Colors.white,
           ),
-          child: FilledButton(
-            onPressed: onPressed,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(56),
-              backgroundColor: Colors.transparent,
-              disabledBackgroundColor: Colors.transparent,
-              foregroundColor: Colors.white,
-              disabledForegroundColor: Colors.white,
-              overlayColor: Colors.white.withValues(alpha: 0.14),
-              shadowColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            child: child,
-          ),
+          child: child,
         ),
       );
 }
 
-/// Logo tile. On dark surfaces it is translucent; on light cards it is tinted.
+/// White tile holding the VEKIVO symbol.
 class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.size, this.onDark = false});
+  const _BrandMark({required this.size});
 
   final double size;
-  final bool onDark;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -591,24 +504,16 @@ class _BrandMark extends StatelessWidget {
         height: size,
         padding: EdgeInsets.all(size * 0.14),
         decoration: BoxDecoration(
-          color: onDark
-              ? Colors.white.withValues(alpha: 0.16)
-              : AppColors.primarySoft,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(size * 0.3),
-          border: Border.all(
-            color: onDark
-                ? Colors.white.withValues(alpha: 0.22)
-                : AppColors.surface,
-          ),
         ),
         child: Image.asset(
-          'SpendWise Symbol Logo.png',
+          'vekivo_symbol.png',
           fit: BoxFit.contain,
-          semanticLabel: 'SpendWise symbol',
+          semanticLabel: 'VEKIVO symbol',
         ),
       );
 }
-
 
 class _FeaturePill extends StatelessWidget {
   const _FeaturePill({required this.icon, required this.label});
@@ -620,9 +525,8 @@ class _FeaturePill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          border: Border.all(color: Colors.white),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

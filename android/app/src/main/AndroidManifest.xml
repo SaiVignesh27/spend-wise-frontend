@@ -2,7 +2,7 @@
     <!-- Release builds need this to call the API. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="SpendWise"
+        android:label="VEKIVO"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

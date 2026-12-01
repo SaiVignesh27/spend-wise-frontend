@@ -157,7 +157,7 @@ class ExpenseDetailsSheet extends StatelessWidget {
       value != null && value.toString().trim().isNotEmpty;
 }
 
-/// Gradient hero with the item name and the amount, which counts up on open.
+/// Solid hero with the item name and the amount, which counts up on open.
 class _Hero extends StatelessWidget {
   const _Hero(
       {required this.item, required this.amount, required this.onClose});
@@ -171,14 +171,7 @@ class _Hero extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 12, 8, 22),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: AppColors.brandGradient,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.25),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          color: AppColors.primary,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

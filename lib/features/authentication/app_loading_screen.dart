@@ -10,25 +10,9 @@ class AppLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.ink, AppColors.primary, AppColors.success],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
+          decoration: const BoxDecoration(gradient: AppColors.heroGradient),
           child: Stack(
             children: [
-              const Positioned(
-                top: -120,
-                right: -90,
-                child: SwGlow(size: 340, color: Colors.white, opacity: 0.12),
-              ),
-              const Positioned(
-                bottom: -160,
-                left: -110,
-                child: SwGlow(size: 380, color: AppColors.primaryLight, opacity: 0.3),
-              ),
               Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -50,7 +34,7 @@ class AppLoadingScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           const Text(
-                            'Your finances, in focus.',
+                            'Your money. Your clarity.',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 28,
@@ -114,9 +98,9 @@ class _LogoTile extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: Image.asset(
-          'SpendWise Logo.png',
+          'vekivo_logo.png',
           fit: BoxFit.contain,
-          semanticLabel: 'SpendWise',
+          semanticLabel: 'VEKIVO',
         ),
       );
 }
